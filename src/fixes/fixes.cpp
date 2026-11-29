@@ -275,6 +275,9 @@ namespace Fixes
         if (Settings::Fixes::bAlphaDistanceSort.GetValue())
             AlphaDistanceSort::Install();
 
+        if (Settings::Fixes::bNavMeshObstacleNullGuard.GetValue())
+            NavMeshObstacleNullGuard::Install();
+
         // VR-only fixes (runtime-gated inside each Install())
         if (Settings::Fixes::bAbilityConditionBug.GetValue())
             AbilityConditionBug::Install();
@@ -296,9 +299,6 @@ namespace Fixes
 
         if (Settings::Fixes::bMistMenuVRAvatarNodeNullCrash.GetValue())
             MistMenuVRAvatarNodeNullCrash::Install();
-
-        if (Settings::Fixes::bNavMeshObstacleNullGuard.GetValue())
-            NavMeshObstacleNullGuard::Install();
 
         if (Settings::Fixes::bShadowSceneCrash.GetValue())
             ShadowSceneCrash::Install();

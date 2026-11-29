@@ -4,76 +4,88 @@
 
 namespace Fixes::NavMeshObstacleNullGuard
 {
-    // NavMeshObstacleManager::RelinkPortalEdges reads each neighbouring ObstacleTaskData's working
-    // clone (task+0x38) for `clone->triangles.size` before testing the clone for null, so two of its
-    // three inlined lookups fault when the clone has not been created yet.
+    // RelinkPortalEdges reads a neighbouring task's working clone before testing it for null; the clone is missing
+    // when the task could not load its navmesh.
     namespace detail
     {
-        struct Patch final : Xbyak::CodeGenerator
-        {
-            Patch(std::uintptr_t a_resume, std::uintptr_t a_fail)
-            {
-                Xbyak::Label fail;
-
-                test(rax, rax);  // rax = record->navmesh, loaded just before the patch site
-                jz(fail);
-                mov(ecx, dword[rax + 0x38]);
-                movzx(eax, r15w);
-                jmp(ptr[rip]);
-                dq(a_resume);  // the original `cmp eax, ecx`
-
-                L(fail);
-                jmp(ptr[rip]);
-                dq(a_fail);  // the original size-check failure path
-            }
-        };
+        constexpr std::uint32_t kTaskClone = 0x38;
+        constexpr std::uint32_t kCloneTriangleCount = 0x38;
 
         struct Site
         {
-            std::uintptr_t load;    // mov ecx, [rax+0x38]; movzx eax, r15w; cmp eax, ecx; jnc
-            std::uintptr_t resume;  // cmp eax, ecx
-            std::uintptr_t fail;    // jnc target
+            std::uintptr_t load;    // from the function start
+            std::uintptr_t resume;  // first instruction after the replaced ones
+            std::uintptr_t fail;    // the game's own size-check failure path
+            std::size_t    size;
+            std::uint8_t   code[17];
+        };
+
+        // SE 1.5.97 and VR 1.4.15: mov ecx, [rax+38]; movzx eax, r15w; cmp eax, ecx; jnc
+        constexpr Site kSitesSE[] = {
+            { 0x6BC, 0x6C3, 0x70E, 11, { 0x8B, 0x48, 0x38, 0x41, 0x0F, 0xB7, 0xC7, 0x3B, 0xC1, 0x73, 0x47 } },
+            { 0xD20, 0xD27, 0xD7C, 11, { 0x8B, 0x48, 0x38, 0x41, 0x0F, 0xB7, 0xC7, 0x3B, 0xC1, 0x73, 0x51 } },
+        };
+
+        // AE: mov rdx, [rdi+38]; movzx eax, r15w; cmp eax, [rdx+38]; jnc
+        constexpr Site kSitesAE[] = {
+            { 0xAE4, 0xAEF, 0x7AE, 17, { 0x48, 0x8B, 0x57, 0x38, 0x41, 0x0F, 0xB7, 0xC7, 0x3B, 0x42, 0x38, 0x0F, 0x83, 0xB9, 0xFC, 0xFF, 0xFF } },
+            { 0x112C, 0x1137, 0xDDE, 17, { 0x48, 0x8B, 0x57, 0x38, 0x41, 0x0F, 0xB7, 0xC7, 0x3B, 0x42, 0x38, 0x0F, 0x83, 0xA1, 0xFC, 0xFF, 0xFF } },
+        };
+
+        struct Patch final : Xbyak::CodeGenerator
+        {
+            Patch(bool a_ae, std::uintptr_t a_resume, std::uintptr_t a_fail)
+            {
+                Xbyak::Label fail;
+
+                if (a_ae) {
+                    mov(rdx, ptr[rdi + kTaskClone]);
+                    movzx(eax, r15w);
+                    test(rdx, rdx);
+                    jz(fail);
+                    cmp(eax, dword[rdx + kCloneTriangleCount]);  // flags are consumed by the jnc at a_resume
+                } else {
+                    test(rax, rax);  // rax = clone, loaded just before the patch site
+                    jz(fail);
+                    mov(ecx, dword[rax + kCloneTriangleCount]);
+                    movzx(eax, r15w);
+                }
+                jmp(ptr[rip]);
+                dq(a_resume);
+
+                L(fail);
+                jmp(ptr[rip]);
+                dq(a_fail);
+            }
         };
     }
 
     inline void Install()
     {
-        if (!REL::Module::IsVR())
-            return;  // sites verified on VR 1.4.15 only
+        REL::Relocation<std::uintptr_t> func{ RELOCATION_ID(29635, 30468) };  // NavMeshObstacleManager::RelinkPortalEdges
 
-        if (REL::Module::get().version() != SKSE::RUNTIME_VR_1_4_15) {
-            logger::warn("skipping NavMesh obstacle null guard: unsupported VR runtime"sv);
-            return;
-        }
-
-        static constexpr std::array<detail::Site, 2>  kSites{ {
-            { 0x47886c, 0x478873, 0x4788be },
-            { 0x478ed0, 0x478ed7, 0x478f2c },
-        } };
-        static constexpr std::array<std::uint8_t, 10> kExpected{ 0x8B, 0x48, 0x38, 0x41, 0x0F, 0xB7, 0xC7, 0x3B, 0xC1, 0x73 };
+        const bool                          isAE = REL::Module::IsAE();
+        const std::span<const detail::Site> sites = isAE ? std::span{ detail::kSitesAE } : std::span{ detail::kSitesSE };
 
         std::size_t installed = 0;
-        for (const auto& site : kSites) {
-            REL::Relocation<std::uintptr_t> target{ REL::Offset(site.load) };
-            if (!std::equal(kExpected.begin(), kExpected.end(), reinterpret_cast<const std::uint8_t*>(target.address()))) {
-                logger::warn("skipping NavMesh obstacle null guard site 0x{:X}: signature mismatch"sv, site.load);
+        for (const auto& site : sites) {
+            const auto address = func.address() + site.load;
+            if (!REL::verify_code(address, site.code, site.size)) {
+                logger::warn("NavMesh obstacle null guard: unexpected bytes at func+{:#x} (signature mismatch or another plugin already patched it), skipping"sv, site.load);
                 continue;
             }
 
-            REL::Relocation<std::uintptr_t> resume{ REL::Offset(site.resume) };
-            REL::Relocation<std::uintptr_t> fail{ REL::Offset(site.fail) };
-
-            detail::Patch p(resume.address(), fail.address());
+            detail::Patch p(isAE, func.address() + site.resume, func.address() + site.fail);
             p.ready();
 
             auto& trampoline = SKSE::GetTrampoline();
-            target.write_branch<6>(trampoline.allocate(p));
+            REL::Relocation<std::uintptr_t>{ address }.write_branch<6>(trampoline.allocate(p));
             ++installed;
         }
 
         if (installed == 0)
             return;
 
-        EF_INSTALLED("NavMeshObstacleNullGuard"sv, "installed NavMesh obstacle-task null navmesh guard (VR)"sv);
+        EF_INSTALLED("NavMeshObstacleNullGuard"sv, "installed NavMesh obstacle-task null clone guard"sv);
     }
 }
