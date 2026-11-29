@@ -275,6 +275,9 @@ namespace Fixes
         if (Settings::Fixes::bAlphaDistanceSort.GetValue())
             AlphaDistanceSort::Install();
 
+        if (Settings::Fixes::bTangentSpaceSignedIndexCrash.GetValue())
+            TangentSpaceSignedIndexCrash::Install();
+
         // VR-only fixes (runtime-gated inside each Install())
         if (Settings::Fixes::bAbilityConditionBug.GetValue())
             AbilityConditionBug::Install();
@@ -305,9 +308,6 @@ namespace Fixes
 
         if (Settings::Fixes::bMapMenuCloseHandlersNullGuard.GetValue())
             MapMenuCloseHandlersNullGuard::Install();
-
-        if (Settings::Fixes::bTangentSpaceSignedIndexCrash.GetValue())
-            TangentSpaceSignedIndexCrash::Install();
 
         if (Settings::Fixes::bLoadFormDataStaleFormCrash.GetValue())
             LoadFormDataStaleFormCrash::Install();
