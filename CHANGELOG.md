@@ -1,3 +1,23 @@
+## [7.16.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.15.1...v7.16.0) (2026-11-29)
+
+### Features
+
+* cover tangent builder on all runtimes ([#115](https://github.com/alandtse/EngineFixesSkyrim64/issues/115)) ([e1df149](https://github.com/alandtse/EngineFixesSkyrim64/commit/e1df149bab9ef3af99b9be81038c01b822691c6f))
+* guard null navmesh obstacle clone ([#113](https://github.com/alandtse/EngineFixesSkyrim64/issues/113)) ([f6f4b2e](https://github.com/alandtse/EngineFixesSkyrim64/commit/f6f4b2e829fcf115fc75d8021ae8d90447fa2ca7))
+* **vr:** fix tangent builder signed indices ([#114](https://github.com/alandtse/EngineFixesSkyrim64/issues/114)) ([1ffd284](https://github.com/alandtse/EngineFixesSkyrim64/commit/1ffd28417d0750f27c2cd81f2b70f429b33d5ff5))
+
+### Bug Fixes
+
+* **combat:** hook every GetCombatGroup getter ([#116](https://github.com/alandtse/EngineFixesSkyrim64/issues/116)) ([9e1aaa9](https://github.com/alandtse/EngineFixesSkyrim64/commit/9e1aaa927bb58a1907a0b15d3fac854090216c89))
+
+
+### New Settings
+
+* `[Fixes] bTangentSpaceSignedIndexCrash` (default `true`) — fixes the tangent-space builder corrupting memory above 32768 vertices and hanging above 65535 vertices
+* `[Fixes] bNavMeshObstacleNullGuard` (default `true`) — guards the navmesh obstacle processor against a null-pointer crash when a neighbouring navmesh could not be loaded
+
+The full settings reference, including the release each setting first appeared in, is in [SETTINGS.md](SETTINGS.md).
+
 ## [7.15.1](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.15.0...v7.15.1) (2026-11-24)
 
 ### Bug Fixes
