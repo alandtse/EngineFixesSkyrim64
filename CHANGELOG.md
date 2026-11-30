@@ -1,3 +1,9 @@
+## [7.16.1](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.16.0...v7.16.1) (2026-11-30)
+
+### Bug Fixes
+
+* **vr:** gate tangent fix on address library ([#117](https://github.com/alandtse/EngineFixesSkyrim64/issues/117)) ([11af98c](https://github.com/alandtse/EngineFixesSkyrim64/commit/11af98c3429d1417bbc078283ea86393a9b1bd4f))
+
 ## [7.16.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.15.1...v7.16.0) (2026-11-29)
 
 ### Features
