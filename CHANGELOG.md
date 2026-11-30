@@ -1,3 +1,9 @@
+## [7.16.2](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.16.1...v7.16.2) (2026-11-30)
+
+### Bug Fixes
+
+* align stack in shadow map hook ([#118](https://github.com/alandtse/EngineFixesSkyrim64/issues/118)) ([a62fffa](https://github.com/alandtse/EngineFixesSkyrim64/commit/a62fffaa3462d35fd1ffec7cd3c9b0c6c2f9236a))
+
 ## [7.16.1](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.16.0...v7.16.1) (2026-11-30)
 
 ### Bug Fixes
