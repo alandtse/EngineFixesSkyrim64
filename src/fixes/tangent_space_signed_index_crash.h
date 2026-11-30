@@ -8,6 +8,8 @@ namespace Fixes::TangentSpaceSignedIndexCrash
     // and counts vertices in 16 bits, so it never returns above 65535.
     namespace detail
     {
+        constexpr auto kMinVRAddressLibrary = "0.312.0";
+
         struct Rewrite
         {
             std::size_t  size;
@@ -47,6 +49,11 @@ namespace Fixes::TangentSpaceSignedIndexCrash
 
     inline void Install()
     {
+        if (REL::Module::IsVR() && !REL::IDDB::get().IsVRAddressLibraryAtLeastVersion(detail::kMinVRAddressLibrary)) {
+            logger::warn("tangent space signed index crash fix: needs VR Address Library {} or later, skipping"sv, detail::kMinVRAddressLibrary);
+            return;
+        }
+
         REL::Relocation<std::uintptr_t> func{ RELOCATION_ID(75676, 77482) };  // tangent-space builder
 
         const std::span<const detail::Site> sites = REL::Module::IsAE() ? std::span{ detail::kSitesAE } : std::span{ detail::kSitesSE };
