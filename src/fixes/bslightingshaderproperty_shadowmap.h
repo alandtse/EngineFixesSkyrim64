@@ -19,11 +19,10 @@ namespace BSLightingShaderPropertyShadowMap
                 mov(rcx, rsi);                       // BSLightingShaderProperty*
                 mov(rdx, qword[rsp + 0xE8 + 0x10]);  // BSGeometry*
                 mov(r8, a_function);
-                push(rbx);
+                // RSP is already 16-byte aligned here; an unpaired 8-byte adjustment misaligns the callee.
                 sub(rsp, 0x20);
                 call(r8);
                 add(rsp, 0x20);
-                pop(rbx);
                 mov(r15, rax);
                 jmp(ptr[rip]);
                 dq(a_target + VAR_NUM(0x7EB, 0x802));
