@@ -96,6 +96,10 @@ void OpenLog()
 
 extern "C" __declspec(dllexport) void __stdcall Initialize()
 {
+    // SKSE's native preload and the d3dx9_42.dll preloader can both call this on the flat runtimes
+    if (g_isPreloaded)
+        return;
+
     start = std::chrono::high_resolution_clock::now();
     OpenLog();
 
