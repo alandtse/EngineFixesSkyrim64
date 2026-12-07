@@ -96,7 +96,8 @@ void OpenLog()
 
 extern "C" __declspec(dllexport) void __stdcall Initialize()
 {
-    // SKSE's native preload and the d3dx9_42.dll preloader can both call this on the flat runtimes
+    // SKSE's native preload and the d3dx9_42.dll preloader can both call this on the flat runtimes;
+    // set once the runtime check passes, so a run that stops partway is never repeated over its own patches
     if (g_isPreloaded)
         return;
 
@@ -113,6 +114,8 @@ extern "C" __declspec(dllexport) void __stdcall Initialize()
         logger::error("Unsupported runtime version {}"sv, ver);
         return;
     }
+
+    g_isPreloaded = true;
 
     auto& trampoline = SKSE::GetTrampoline();
     // ~50 branch/call hooks + 31 code caves across the SE/AE/VR fixes overflow the old 2 KiB pool
@@ -134,8 +137,6 @@ extern "C" __declspec(dllexport) void __stdcall Initialize()
 
     if (Settings::Warnings::bDupeAddonNodes.GetValue())
         Warnings::WarnDupeAddonNodes::Install();
-
-    g_isPreloaded = true;
 }
 
 extern "C" __declspec(dllexport) bool EngineFixes_IsFixInstalled(const char* a_name)
@@ -183,12 +184,11 @@ SKSE_PLUGIN_QUERY(const SKSE::QueryInterface*, SKSE::PluginInfo* a_info)
 // Native preload hook (SKSE >= 2.2.7, confirmed present in the AE/1.7.99 build). SKSE calls
 // this itself during its own PreInit phase if it finds the export -- an older SKSE build (or
 // VR's, if it hasn't picked up this feature) simply never calls it, and the third-party
-// d3dx9_42.dll path below remains the fallback. The g_isPreloaded guard means whichever path
-// fires first wins; the other becomes a harmless no-op.
+// d3dx9_42.dll path below remains the fallback. Initialize's g_isPreloaded guard means whichever
+// path fires first wins; the other becomes a harmless no-op.
 SKSE_PLUGIN_PRELOAD(const SKSE::LoadInterface*)
 {
-    if (!g_isPreloaded)
-        Initialize();
+    Initialize();
 
     return true;
 }
