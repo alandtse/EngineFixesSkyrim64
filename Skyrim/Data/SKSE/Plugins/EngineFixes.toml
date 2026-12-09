@@ -68,6 +68,7 @@ bMessageBoxMainMenu = true                      # (VR-only) fixes MessageBox dia
 bMessageBoxMainMenuTest = false                 # (VR-only) shows one main-menu MessageBox per launch for testing; independent of bMessageBoxMainMenu
 bLockpickingMenuInitCrash = true                # (VR-only) guards the LockpickingMenu against a null-pointer crash when its lock/pick 3D models aren't loaded yet on the first frame
 bTangentSpaceSignedIndexCrash = true            # fixes the tangent-space builder corrupting memory above 32768 vertices and hanging above 65535 vertices
+bRemovedLightSurfaceLists = true                # fixes a light the scene removed still lighting the floors and walls it touched while something else holds it
 
 # contains optional game patches
 [Patches]
