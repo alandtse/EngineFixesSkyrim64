@@ -63,13 +63,13 @@ namespace Fixes::RemovedLightSurfaceLists
                     return;
                 }
 
-                try {
-                    for (const auto& light : erasing) {
+                for (const auto& light : erasing) {
+                    try {
                         if (!light->geomList.empty())
                             light->ClearGeometryList();
+                    } catch (...) {
+                        ErrorOnce(toldClear, "taking an erased light off its geometry threw"sv);
                     }
-                } catch (...) {
-                    ErrorOnce(toldClear, "taking an erased light off its geometry threw"sv);
                 }
             }
 
