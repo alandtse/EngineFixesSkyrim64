@@ -132,6 +132,9 @@ namespace Fixes::RemovedLightSurfaceLists
         if (REL::Module::IsAE()) {
             const REL::Relocation<std::uintptr_t> pass{ REL::ID(106335), 0x732 };
             hooked += detail::Hook<1>(pass.address(), erase, "the per-light pass"sv);
+        } else {
+            const REL::Relocation<std::uintptr_t> purge{ REL::ID(99774), 0x27 };
+            hooked += detail::Hook<2>(purge.address(), erase, "the stale light purge"sv);
         }
 
         if (!hooked) {
