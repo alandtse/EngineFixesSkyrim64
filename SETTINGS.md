@@ -98,6 +98,7 @@ a regression, disable the settings introduced at or after the first broken relea
 | `bMistMenuVRAvatarNodeNullCrash` | `true` | 7.6.3 | (VR-only) guards MistMenu's per-frame HMD/hand avatar-node transform update against a null-pointer crash when a cached node pointer isn't populated |
 | `bMapMenuCloseHandlersNullGuard` | `true` | 7.8.0 | (VR-only) guards MapMenu::CloseHandlers' 5-slot input-handler teardown loop against a null or torn/not-yet-constructed handler pointer |
 | `bTangentSpaceSignedIndexCrash` | `true` | 7.16.0 | fixes the tangent-space builder corrupting memory above 32768 vertices and hanging above 65535 vertices |
+| `bRemovedLightSurfaceLists` | `true` | 7.17.0 | fixes a light the scene removed still lighting the floors and walls it touched while something else holds it |
 | `bNavMeshObstacleNullGuard` | `true` | 7.16.0 | guards the navmesh obstacle processor against a null-pointer crash when a neighbouring navmesh could not be loaded |
 | `bLoadFormDataStaleFormCrash` | `true` | 7.14.0 | fixes a crash when a queued load entry caches a form pointer that is freed before use |
 | `bPackageDataTargetTypeMismatchCrash` | `true` | 7.14.0 | fixes a crash when a package procedure reads a non-target package data input as a target |
@@ -152,6 +153,7 @@ a regression, disable the settings introduced at or after the first broken relea
 
 ## Settings by release
 
+- **7.17.0**: `bRemovedLightSurfaceLists`
 - **7.16.0**: `bTangentSpaceSignedIndexCrash`, `bNavMeshObstacleNullGuard`
 - **7.15.0**: `bAlphaDistanceSort`
 - **7.14.0**: `bAlphaPassListDuplicatePush`, `bLoadFormDataStaleFormCrash`, `bPackageDataTargetTypeMismatchCrash`

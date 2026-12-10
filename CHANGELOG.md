@@ -1,3 +1,16 @@
+## [7.17.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.16.2...v7.17.0) (2026-12-10)
+
+### Features
+
+* clear removed lights from surface lists ([#120](https://github.com/alandtse/EngineFixesSkyrim64/issues/120)) ([c0135cc](https://github.com/alandtse/EngineFixesSkyrim64/commit/c0135cc4b80cc238b9911f4212a02c46ccb1d174))
+
+
+### New Settings
+
+* `[Fixes] bRemovedLightSurfaceLists` (default `true`) — fixes a light the scene removed still lighting the floors and walls it touched while something else holds it
+
+The full settings reference, including the release each setting first appeared in, is in [SETTINGS.md](SETTINGS.md).
+
 ## [7.16.2](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.16.1...v7.16.2) (2026-11-30)
 
 ### Bug Fixes
