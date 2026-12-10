@@ -64,6 +64,7 @@
 #include "packagedata_target_type_mismatch_crash.h"
 #include "perk_fragment_is_running.h"
 #include "precomputed_paths.h"
+#include "removed_light_surface_lists.h"
 #include "removed_spellbook.h"
 #include "saved_havok_data_load_init.h"
 #include "scene_graph_detach_freed_crash.h"
@@ -215,6 +216,9 @@ namespace Fixes
 
         if (Settings::Fixes::bPerkFragmentIsRunning.GetValue())
             PerkFragmentIsRunning::Install();
+
+        if (Settings::Fixes::bRemovedLightSurfaceLists.GetValue())
+            RemovedLightSurfaceLists::Install();
 
         if (Settings::Fixes::bRemovedSpellBook.GetValue())
             RemovedSpellBook::Install();
