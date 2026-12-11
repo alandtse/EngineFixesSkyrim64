@@ -250,12 +250,12 @@ if(BUILD_TESTING)
     target_include_directories(shader_technique_guard_test PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
     target_include_directories(shader_technique_guard_test SYSTEM PRIVATE
-        $<TARGET_PROPERTY:CommonLibSSE,INTERFACE_INCLUDE_DIRECTORIES>)
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
     target_compile_definitions(shader_technique_guard_test PRIVATE _UNICODE)
     target_compile_options(shader_technique_guard_test PRIVATE
-        $<TARGET_PROPERTY:EngineFixes,COMPILE_OPTIONS>)
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
     target_link_libraries(shader_technique_guard_test PRIVATE
-        $<TARGET_PROPERTY:EngineFixes,LINK_LIBRARIES>)
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME ShaderTechniqueGuard COMMAND shader_technique_guard_test)
     set_tests_properties(ShaderTechniqueGuard PROPERTIES TIMEOUT 10)
 endif()
