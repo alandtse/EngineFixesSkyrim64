@@ -244,6 +244,20 @@ if(BUILD_TESTING)
     target_link_libraries(alpha_distance_sort_test PRIVATE xbyak::xbyak)
     add_test(NAME AlphaDistanceSort COMMAND alpha_distance_sort_test)
     set_tests_properties(AlphaDistanceSort PROPERTIES TIMEOUT 30)
+
+    add_executable(shader_technique_guard_test tests/shader_technique_guard.cpp)
+    target_compile_features(shader_technique_guard_test PRIVATE cxx_std_23)
+    target_include_directories(shader_technique_guard_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(shader_technique_guard_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(shader_technique_guard_test PRIVATE _UNICODE)
+    target_compile_options(shader_technique_guard_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(shader_technique_guard_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME ShaderTechniqueGuard COMMAND shader_technique_guard_test)
+    set_tests_properties(ShaderTechniqueGuard PROPERTIES TIMEOUT 10)
 endif()
 
 # ---- Post build ----

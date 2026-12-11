@@ -115,15 +115,19 @@ namespace Fixes::BatchRendererShaderTechniqueUAF
             {
                 Xbyak::Label skipLbl, resumeAddr, bailAddr;
 
+                // The technique-cache comparison remains live across this MOV-only block.
+                pushfq();
                 mov(r14, ptr[rcx]);
                 movzx(r15d, r8b);
 
                 mov(rax, ptr[r14]);
                 util::EmitModuleRangeCheck(*this, rax, a_moduleBase, a_moduleEnd, skipLbl);
 
+                popfq();
                 jmp(ptr[rip + resumeAddr]);
 
                 L(skipLbl);
+                popfq();
                 jmp(ptr[rip + bailAddr]);
 
                 L(resumeAddr);
