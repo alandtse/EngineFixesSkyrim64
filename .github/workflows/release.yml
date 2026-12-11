@@ -224,11 +224,11 @@ jobs:
       artifact_name: ${{ needs.build.outputs.artifact-name }}
       tag_name: ${{ needs.resolve-version.outputs.tag }}
       mod_version: ${{ needs.resolve-version.outputs.version }}
-      mod_filename: Engine Fixes VR
+      mod_filename: Engine Fixes NG
       changelog: ${{ needs.semantic-release.outputs.new_release_notes }}
       file_description: |
         PDB is included for crash log debugging and can be removed.
-        Requires Part 2 Engine Fixes VR v.1.26
+        Requires Part 2 Engine Fixes NG v.1.26
         ${{ needs.settings-description.outputs.text }}
       previous_file: auto
     secrets:
