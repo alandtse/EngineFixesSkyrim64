@@ -1,3 +1,9 @@
+## [7.17.1](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.17.0...v7.17.1) (2026-12-11)
+
+### Bug Fixes
+
+* **render:** preserve shader cache flags ([#121](https://github.com/alandtse/EngineFixesSkyrim64/issues/121)) ([e63f071](https://github.com/alandtse/EngineFixesSkyrim64/commit/e63f071a9a7b734db17001a3b4abd4fb5c098194))
+
 ## [7.17.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.16.2...v7.17.0) (2026-12-10)
 
 ### Features
