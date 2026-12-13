@@ -26,7 +26,7 @@ namespace Fixes::ShadowLightCrossThreadFree
 
         inline constexpr std::size_t   kDeletingDestructorSlot = 0;
         inline constexpr std::uint64_t kDeleteFlag = 1;
-        inline constexpr std::size_t   kMaxDeferredFrees = 256;
+        inline constexpr std::size_t   kMaxDeferredFrees = 4096;
         inline constexpr std::uint8_t  kCallOpcode = 0xE8;
         inline constexpr std::size_t   kCallInstructionSize = 5;
 
