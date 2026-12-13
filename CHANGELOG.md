@@ -1,3 +1,9 @@
+## [7.17.3](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.17.2...v7.17.3) (2026-12-13)
+
+### Bug Fixes
+
+* raise the deferred light free cap ([#124](https://github.com/alandtse/EngineFixesSkyrim64/issues/124)) ([6b4de07](https://github.com/alandtse/EngineFixesSkyrim64/commit/6b4de07aab9a21e4e46cf97c81c1dd00423d833c))
+
 ## [7.17.2](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.17.1...v7.17.2) (2026-12-13)
 
 ### Bug Fixes
