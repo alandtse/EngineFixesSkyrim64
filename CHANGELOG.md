@@ -1,3 +1,9 @@
+## [7.17.2](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.17.1...v7.17.2) (2026-12-13)
+
+### Bug Fixes
+
+* run preload setup once on flat runtimes ([#123](https://github.com/alandtse/EngineFixesSkyrim64/issues/123)) ([37b711c](https://github.com/alandtse/EngineFixesSkyrim64/commit/37b711cdadd691c7e18579d61052e2792bceb5c4))
+
 ## [7.17.1](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.17.0...v7.17.1) (2026-12-11)
 
 ### Bug Fixes
