@@ -37,6 +37,7 @@
 #include "equip_shout_event_spam.h"
 #include "esl_cell_loading_bug.h"
 #include "facegen_morphdatahead_nullptr_crash.h"
+#include "foot_ik_cache_lifetime.h"
 #include "gc_array_cleanup_bug.h"
 #include "get_keyword_item_count.h"
 #include "getgamesetting_not_found_crash.h"
@@ -159,6 +160,9 @@ namespace Fixes
 
         if (Settings::Fixes::bFaceGenMorphDataHeadNullPtrCrash.GetValue())
             FaceGenMorphDataHeadNullPtrCrash::Install();
+
+        if (Settings::Fixes::bFootIkCacheLifetime.GetValue())
+            FootIkCacheLifetime::Install();
 
         if (Settings::Fixes::bGCArrayCleanupBug.GetValue())
             GCArrayCleanupBug::Install();

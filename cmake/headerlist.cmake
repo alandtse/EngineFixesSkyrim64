@@ -24,6 +24,8 @@ set(headers ${headers}
 	src/fixes/esl_cell_loading_bug.h
 	src/fixes/facegen_morphdatahead_nullptr_crash.h
 	src/fixes/fixes.h
+	src/fixes/foot_ik_cache_lifetime.h
+	src/fixes/detail/foot_ik_cache_lifetime.h
 	src/fixes/get_keyword_item_count.h
 	src/fixes/gheap_leak_detection_crash.h
 	src/fixes/global_time.h

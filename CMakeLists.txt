@@ -147,6 +147,8 @@ find_package(Boost CONFIG REQUIRED COMPONENTS regex)
 # ---- Add source files ----
 include(cmake/headerlist.cmake)
 include(cmake/sourcelist.cmake)
+set_source_files_properties(src/fixes/detail/foot_ik_cache_lifetime.cpp
+    PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
 source_group(
     TREE
@@ -238,6 +240,31 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
     find_package(xbyak CONFIG REQUIRED)
+    add_executable(foot_ik_cache_lifetime_test tests/foot_ik_cache_lifetime.cpp
+        src/fixes/detail/foot_ik_cache_lifetime.cpp)
+    target_compile_features(foot_ik_cache_lifetime_test PRIVATE cxx_std_23)
+    target_compile_definitions(foot_ik_cache_lifetime_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(foot_ik_cache_lifetime_test PRIVATE xbyak::xbyak)
+    add_test(NAME FootIkCacheLifetime COMMAND foot_ik_cache_lifetime_test)
+    set_tests_properties(FootIkCacheLifetime PROPERTIES TIMEOUT 30)
+
+    set(FOOT_IK_TEST_SNAPSHOT "" CACHE FILEPATH "Local VR 1.4.15 executable for optional native Foot IK tests")
+    if(FOOT_IK_TEST_SNAPSHOT)
+        if(NOT EXISTS "${FOOT_IK_TEST_SNAPSHOT}" OR IS_DIRECTORY "${FOOT_IK_TEST_SNAPSHOT}")
+            message(FATAL_ERROR "FOOT_IK_TEST_SNAPSHOT must name a local executable snapshot")
+        endif()
+        add_executable(foot_ik_cache_snapshot_test tests/foot_ik_cache_snapshot.cpp
+            src/fixes/detail/foot_ik_cache_lifetime.cpp)
+        target_compile_features(foot_ik_cache_snapshot_test PRIVATE cxx_std_23)
+        target_compile_definitions(foot_ik_cache_snapshot_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+        foreach(case baseline fixed capacity reserve_failure total_failure mismatch resize_mismatch
+                late_install constructing_install reuse stress bounds overlap trampoline_protection
+                page_protection protect_failure trampoline_flush_failure patch_flush_failure
+                restore_failure fatal_flush fatal_restore)
+            add_test(NAME FootIkSnapshot_${case} COMMAND foot_ik_cache_snapshot_test "${FOOT_IK_TEST_SNAPSHOT}" ${case})
+            set_tests_properties(FootIkSnapshot_${case} PROPERTIES TIMEOUT 30)
+        endforeach()
+    endif()
     add_executable(alpha_distance_sort_test tests/alpha_distance_sort.cpp)
     target_compile_features(alpha_distance_sort_test PRIVATE cxx_std_23)
     target_compile_definitions(alpha_distance_sort_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
