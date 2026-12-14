@@ -42,13 +42,6 @@ namespace Fixes::FootIkCacheLifetime::detail
             return ReadProcessMemory(GetCurrentProcess(), address, destination, size, &read) && read == size;
         }
 
-        bool Matches(const std::uint8_t* address, std::span<const std::uint8_t> expected)
-        {
-            std::array<std::uint8_t, 32> actual{};
-            return expected.size() <= actual.size() && Read(address, actual.data(), expected.size()) &&
-                   std::memcmp(actual.data(), expected.data(), expected.size()) == 0;
-        }
-
         bool MatchesBody(const std::uint8_t* address, std::size_t size, std::uint64_t expected)
         {
             std::array<std::uint8_t, 0x22D> actual{};
@@ -185,8 +178,8 @@ namespace Fixes::FootIkCacheLifetime::detail
         }
         constexpr std::uint8_t constructor[] = { 0xBA, 0x32, 0, 0, 0, 0x48, 0x8B, 0xCB, 0xE8, 0xBB, 0x22, 0, 0 };
         constexpr std::uint8_t growth[] = { 0x45, 0x8B, 0xF2, 0x49, 0x8D, 0x77, 0x40, 0x41, 0x8D, 0x52, 0x32, 0x48, 0x8B, 0xCE, 0xE8, 0xAB, 0x1B, 0, 0 };
-        // Full native bodies protect the capacity, lock-release and null-fallback contracts on VR 1.4.15.
-        if (!Matches(image.data() + constructorPatch - 8, constructor) ||
+        // Full native bodies protect array initialization, capacity, lock-release and null fallback.
+        if (!MatchesBody(image.data() + sites.constructor, 0x126, 0x3FA9BEAE896C3196ULL) ||
             !MatchesBody(image.data() + sites.lookup, 0x22D, 0x6F3A9D2362347F56ULL) ||
             !MatchesBody(image.data() + sites.resize, 0xEB, 0x6E9A3BC7B600BBEEULL) ||
             !MatchesBody(image.data() + 0xA30FD6, 0x34, 0x04194FEC198F98BBULL)) {
@@ -207,7 +200,8 @@ namespace Fixes::FootIkCacheLifetime::detail
         if (!memory.flush(GetCurrentProcess(), trampoline.data(), code.size())) {
             return "cannot flush trampoline instructions";
         }
-        WritablePage page(image.data() + (constructorPatch & ~std::size_t{ 0xFFF }), memory);
+        auto* const  patchPage = image.data() + (constructorPatch & ~std::size_t{ 0xFFF });
+        WritablePage page(patchPage, memory);
         if (!page) {
             return "cannot make patch page writable";
         }
@@ -218,7 +212,7 @@ namespace Fixes::FootIkCacheLifetime::detail
         // Guard first: the cache can never be left with reserve-only protection.
         std::memcpy(image.data() + growthPatch, branch.data(), branch.size());
         std::memcpy(image.data() + constructorPatch, call.data(), call.size());
-        const bool flushed = memory.flush(GetCurrentProcess(), image.data() + 0x4F8000, 0x1000) != 0;
+        const bool flushed = memory.flush(GetCurrentProcess(), patchPage, 0x1000) != 0;
         if (flushed && page.Restore()) {
             return nullptr;
         }
@@ -226,7 +220,7 @@ namespace Fixes::FootIkCacheLifetime::detail
         std::memcpy(image.data() + growthPatch, growth, branch.size());
         std::memcpy(image.data() + constructorPatch, constructor + 8, call.size());
         originalResize = previousResize;
-        const bool rollbackFlushed = memory.flush(GetCurrentProcess(), image.data() + 0x4F8000, 0x1000) != 0;
+        const bool rollbackFlushed = memory.flush(GetCurrentProcess(), patchPage, 0x1000) != 0;
         const bool restored = page.Restore();
         if (!rollbackFlushed || !restored) {
             UnsafeRollback();

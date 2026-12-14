@@ -248,6 +248,21 @@ if(BUILD_TESTING)
     add_test(NAME FootIkCacheLifetime COMMAND foot_ik_cache_lifetime_test)
     set_tests_properties(FootIkCacheLifetime PROPERTIES TIMEOUT 30)
 
+    add_executable(foot_ik_cache_install_test tests/foot_ik_cache_install.cpp
+        src/fixes/detail/foot_ik_cache_lifetime.cpp)
+    target_compile_features(foot_ik_cache_install_test PRIVATE cxx_std_23)
+    target_include_directories(foot_ik_cache_install_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(foot_ik_cache_install_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(foot_ik_cache_install_test PRIVATE _UNICODE ENABLE_COMMONLIBSSE_TESTING)
+    target_compile_options(foot_ik_cache_install_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(foot_ik_cache_install_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME FootIkCacheInstall COMMAND foot_ik_cache_install_test "${CMAKE_CURRENT_BINARY_DIR}")
+    set_tests_properties(FootIkCacheInstall PROPERTIES TIMEOUT 30)
+
     set(FOOT_IK_TEST_SNAPSHOT "" CACHE FILEPATH "Local VR 1.4.15 executable for optional native Foot IK tests")
     if(FOOT_IK_TEST_SNAPSHOT)
         if(NOT EXISTS "${FOOT_IK_TEST_SNAPSHOT}" OR IS_DIRECTORY "${FOOT_IK_TEST_SNAPSHOT}")
@@ -257,7 +272,7 @@ if(BUILD_TESTING)
             src/fixes/detail/foot_ik_cache_lifetime.cpp)
         target_compile_features(foot_ik_cache_snapshot_test PRIVATE cxx_std_23)
         target_compile_definitions(foot_ik_cache_snapshot_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-        foreach(case baseline fixed capacity reserve_failure total_failure mismatch resize_mismatch
+        foreach(case baseline fixed capacity reserve_failure total_failure mismatch constructor_mismatch resize_mismatch
                 late_install constructing_install reuse stress bounds overlap trampoline_protection
                 page_protection protect_failure trampoline_flush_failure patch_flush_failure
                 restore_failure fatal_flush fatal_restore)

@@ -411,7 +411,14 @@ namespace
         std::array<std::uint8_t, footik::trampolineBytes> originalTrampoline{};
         std::memcpy(originalPage.data(), fixture.Image() + 0x4F8000, originalPage.size());
         std::memcpy(originalTrampoline.data(), fixture.Trampoline().data(), originalTrampoline.size());
-        if (test == L"mismatch" || test == L"resize_mismatch") {
+        if (test == L"constructor_mismatch") {
+            for (std::size_t offset = 0; offset < 0x126; ++offset) {
+                auto& byte = fixture.Image()[footik::vrSites.constructor + offset];
+                byte ^= 1;
+                Require(fixture.Install() != nullptr, "modified constructor accepted");
+                byte ^= 1;
+            }
+        } else if (test == L"mismatch" || test == L"resize_mismatch") {
             // Mutate each contract, including instructions outside the original short signatures.
             const std::vector<std::size_t> sites = test == L"resize_mismatch" ?
                                                        std::vector<std::size_t>{ footik::resizeAddress, 0x4FA453 } :
@@ -519,7 +526,7 @@ int wmain(int argc, wchar_t** argv)
             Capacity(fixture, test == L"reserve_failure", test == L"reuse");
         } else if (test == L"stress") {
             Stress(fixture);
-        } else if (test == L"mismatch" || test == L"resize_mismatch" || test == L"late_install" ||
+        } else if (test == L"mismatch" || test == L"constructor_mismatch" || test == L"resize_mismatch" || test == L"late_install" ||
                    test == L"constructing_install" || test == L"bounds" || test == L"overlap" || test == L"trampoline_protection") {
             Refusal(fixture, test);
         } else if (test == L"page_protection" || test == L"protect_failure" || test == L"trampoline_flush_failure" ||
