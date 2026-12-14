@@ -128,6 +128,13 @@ namespace
             mappings[index].id = 0;
             Check(!detail::ResolveSites(mappings, sites));
             mappings[index] = original;
+            for (const auto offset : { original.offset, std::uint64_t{ 0 }, original.offset + 1 }) {
+                for (const bool first : { false, true }) {
+                    std::vector<Mapping> duplicate(mappings.begin(), mappings.end());
+                    duplicate.insert(first ? duplicate.begin() : duplicate.end(), { original.id, offset });
+                    Check(!detail::ResolveSites(duplicate, sites));
+                }
+            }
             ++mappings[index].offset;
             Check(!detail::ResolveSites(mappings, sites));
             mappings[index] = original;

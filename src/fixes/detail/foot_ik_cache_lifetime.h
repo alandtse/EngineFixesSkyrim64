@@ -9,8 +9,6 @@ namespace Fixes::FootIkCacheLifetime::detail
 {
     inline constexpr std::uint32_t reserveCount = 1000;
     inline constexpr std::size_t   trampolineBytes = 64;
-    inline constexpr std::size_t   constructorCall = 0x4F8120;
-    inline constexpr std::size_t   growthSite = 0x4F8822;
     inline constexpr std::size_t   resizeAddress = 0x4FA3E0;
     inline constexpr std::size_t   singletonAddress = 0x30A9F48;
     inline constexpr std::size_t   constructingSingletonAddress = 0x2FC4888;
@@ -22,9 +20,16 @@ namespace Fixes::FootIkCacheLifetime::detail
         std::size_t resize;
         bool        operator==(const Sites&) const = default;
     };
-    inline constexpr Sites vrSites{ 0x4F8010, 0x4F8730, resizeAddress };
+    inline constexpr Sites       vrSites{ 0x4F8010, 0x4F8730, resizeAddress };
+    inline constexpr std::size_t constructorCallOffset = 0x110;
+    inline constexpr std::size_t growthSiteOffset = 0xF2;
+    inline constexpr std::size_t growthPatchBytes = 7;
+    inline constexpr std::size_t constructorCall = vrSites.constructor + constructorCallOffset;
+    inline constexpr std::size_t growthSite = vrSites.lookup + growthSiteOffset;
+    inline constexpr std::size_t patchPageBytes = 0x1000;
+    static_assert(constructorCall / patchPageBytes == (growthSite + growthPatchBytes - 1) / patchPageBytes);
 
-    /// Checks availability without invoking CommonLib's fatal missing-ID lookup.
+    /// Requires one exact mapping per site without invoking the fatal missing-ID lookup.
     template <class Mappings>
     bool ResolveSites(const Mappings& mappings, Sites& sites)
     {
@@ -32,12 +37,18 @@ namespace Fixes::FootIkCacheLifetime::detail
         for (const auto& mapping : mappings) {
             switch (mapping.id) {
             case 31978:
+                if (sites.constructor || mapping.offset != vrSites.constructor)
+                    return false;
                 sites.constructor = mapping.offset;
                 break;
             case 31988:
+                if (sites.lookup || mapping.offset != vrSites.lookup)
+                    return false;
                 sites.lookup = mapping.offset;
                 break;
             case 32017:
+                if (sites.resize || mapping.offset != vrSites.resize)
+                    return false;
                 sites.resize = mapping.offset;
                 break;
             }

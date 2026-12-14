@@ -77,7 +77,7 @@ namespace Fixes::FootIkCacheLifetime::detail
             WritablePage(void* address, const MemoryOperations& memory) :
                 address_(address), memory_(memory)
             {
-                valid_ = memory_.protect(address_, 0x1000, PAGE_EXECUTE_READWRITE, &previous_) != 0;
+                valid_ = memory_.protect(address_, patchPageBytes, PAGE_EXECUTE_READWRITE, &previous_) != 0;
             }
             ~WritablePage()
             {
@@ -93,7 +93,7 @@ namespace Fixes::FootIkCacheLifetime::detail
                     return true;
                 }
                 DWORD discarded{};
-                if (!memory_.protect(address_, 0x1000, previous_, &discarded)) {
+                if (!memory_.protect(address_, patchPageBytes, previous_, &discarded)) {
                     return false;
                 }
                 valid_ = false;
@@ -144,7 +144,7 @@ namespace Fixes::FootIkCacheLifetime::detail
             0xE9, 0, 0, 0, 0         // jmp original unlock, returning null
         };
         std::memcpy(code.data() + 16, guard, sizeof(guard));
-        return Relative(code.data() + 36, cave + 36, base + sites.lookup + 0xF9) &&
+        return Relative(code.data() + 36, cave + 36, base + sites.lookup + growthSiteOffset + growthPatchBytes) &&
                Relative(code.data() + 43, cave + 43, base + sites.lookup + 0x1E0);
     }
 
@@ -154,15 +154,15 @@ namespace Fixes::FootIkCacheLifetime::detail
         if (sites != vrSites) {
             return "unsupported VR address mappings";
         }
-        const auto constructorPatch = sites.constructor + 0x110;
-        const auto growthPatch = sites.lookup + 0xF2;
+        const auto constructorPatch = sites.constructor + constructorCallOffset;
+        const auto growthPatch = sites.lookup + growthSiteOffset;
         if (!image.data() || !trampoline.data() || image.size() < singletonAddress + sizeof(void*) ||
             trampoline.size() < trampolineBytes || !memory.protect || !memory.flush) {
             return "image or trampoline is too small";
         }
         const auto base = reinterpret_cast<std::uintptr_t>(image.data());
         const auto cave = reinterpret_cast<std::uintptr_t>(trampoline.data());
-        if ((base & 0xFFF) || image.size() > (std::numeric_limits<std::uintptr_t>::max)() - base ||
+        if ((base & (patchPageBytes - 1)) || image.size() > (std::numeric_limits<std::uintptr_t>::max)() - base ||
             trampolineBytes > (std::numeric_limits<std::uintptr_t>::max)() - cave ||
             (cave < base + image.size() && base < cave + trampolineBytes)) {
             return "image or trampoline range is invalid or overlapping";
@@ -176,8 +176,6 @@ namespace Fixes::FootIkCacheLifetime::detail
         if (singleton || constructingSingleton) {
             return "foot-IK database already exists or is being constructed";
         }
-        constexpr std::uint8_t constructor[] = { 0xBA, 0x32, 0, 0, 0, 0x48, 0x8B, 0xCB, 0xE8, 0xBB, 0x22, 0, 0 };
-        constexpr std::uint8_t growth[] = { 0x45, 0x8B, 0xF2, 0x49, 0x8D, 0x77, 0x40, 0x41, 0x8D, 0x52, 0x32, 0x48, 0x8B, 0xCE, 0xE8, 0xAB, 0x1B, 0, 0 };
         // Full native bodies protect array initialization, capacity, lock-release and null fallback.
         if (!MatchesBody(image.data() + sites.constructor, 0x126, 0x3FA9BEAE896C3196ULL) ||
             !MatchesBody(image.data() + sites.lookup, 0x22D, 0x6F3A9D2362347F56ULL) ||
@@ -185,9 +183,13 @@ namespace Fixes::FootIkCacheLifetime::detail
             !MatchesBody(image.data() + 0xA30FD6, 0x34, 0x04194FEC198F98BBULL)) {
             return "VR code signature mismatch or competing patch";
         }
-        std::array<std::uint8_t, trampolineBytes> code{};
-        std::array<std::uint8_t, 5>               call{ 0xE8 };
-        std::array<std::uint8_t, 7>               branch{ 0xE9, 0, 0, 0, 0, 0x90, 0x90 };
+        std::array<std::uint8_t, trampolineBytes>  code{};
+        std::array<std::uint8_t, 5>                call{ 0xE8 };
+        std::array<std::uint8_t, growthPatchBytes> branch{ 0xE9, 0, 0, 0, 0, 0x90, 0x90 };
+        std::array<std::uint8_t, call.size()>      originalCall{};
+        std::array<std::uint8_t, branch.size()>    originalBranch{};
+        std::memcpy(originalCall.data(), image.data() + constructorPatch, originalCall.size());
+        std::memcpy(originalBranch.data(), image.data() + growthPatch, originalBranch.size());
         if (!BuildTrampoline(base, cave, reinterpret_cast<std::uintptr_t>(&InitializeThunk), code, sites) ||
             !Relative(call.data(), base + constructorPatch, cave) ||
             !Relative(branch.data(), base + growthPatch, cave + 16)) {
@@ -200,7 +202,7 @@ namespace Fixes::FootIkCacheLifetime::detail
         if (!memory.flush(GetCurrentProcess(), trampoline.data(), code.size())) {
             return "cannot flush trampoline instructions";
         }
-        auto* const  patchPage = image.data() + (constructorPatch & ~std::size_t{ 0xFFF });
+        auto* const  patchPage = image.data() + (constructorPatch & ~(patchPageBytes - 1));
         WritablePage page(patchPage, memory);
         if (!page) {
             return "cannot make patch page writable";
@@ -212,15 +214,15 @@ namespace Fixes::FootIkCacheLifetime::detail
         // Guard first: the cache can never be left with reserve-only protection.
         std::memcpy(image.data() + growthPatch, branch.data(), branch.size());
         std::memcpy(image.data() + constructorPatch, call.data(), call.size());
-        const bool flushed = memory.flush(GetCurrentProcess(), patchPage, 0x1000) != 0;
+        const bool flushed = memory.flush(GetCurrentProcess(), patchPage, patchPageBytes) != 0;
         if (flushed && page.Restore()) {
             return nullptr;
         }
 
-        std::memcpy(image.data() + growthPatch, growth, branch.size());
-        std::memcpy(image.data() + constructorPatch, constructor + 8, call.size());
+        std::memcpy(image.data() + growthPatch, originalBranch.data(), originalBranch.size());
+        std::memcpy(image.data() + constructorPatch, originalCall.data(), originalCall.size());
         originalResize = previousResize;
-        const bool rollbackFlushed = memory.flush(GetCurrentProcess(), patchPage, 0x1000) != 0;
+        const bool rollbackFlushed = memory.flush(GetCurrentProcess(), patchPage, patchPageBytes) != 0;
         const bool restored = page.Restore();
         if (!rollbackFlushed || !restored) {
             UnsafeRollback();
