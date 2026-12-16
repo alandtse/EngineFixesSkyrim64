@@ -13,8 +13,7 @@ namespace Fixes::VRShadowCascadeFrustum
 {
     namespace detail
     {
-        inline constexpr std::size_t    kUpdateCameraSlot = 0x10;
-        inline constexpr std::uintptr_t kUpdateCameraRVA = 0x13574F0;
+        inline constexpr std::ptrdiff_t kViewFrustumOffsetVR = 0x1CC;
         inline constexpr std::size_t    kLoadOffset = 0x88;
         inline constexpr std::size_t    kStoreOffset = 0x8F;
         inline constexpr std::size_t    kStoreLength = 7;
@@ -31,24 +30,20 @@ namespace Fixes::VRShadowCascadeFrustum
         }
     }
 
+    static_assert(detail::kViewFrustumOffsetVR + offsetof(RE::NiFrustum, bOrtho) == detail::kCameraOrthoOffset);
+
     inline void Install()
     {
         if (!REL::Module::IsVR())
             return;
 
-        REL::Relocation<std::uintptr_t> vtable{ RE::VTABLE_BSShadowDirectionalLight[0] };
-        const auto                      updateCamera = reinterpret_cast<const std::uintptr_t*>(vtable.address())[detail::kUpdateCameraSlot];
-        if (updateCamera != REL::Offset{ detail::kUpdateCameraRVA }.address()) {
-            logger::warn("VR shadow cascade frustum fix: unexpected UpdateCamera target, skipped"sv);
-            return;
-        }
-
-        if (!detail::SiteMatches(updateCamera)) {
+        REL::Relocation<std::uintptr_t> updateCamera{ RELOCATION_ID(101499, 108496) };
+        if (!detail::SiteMatches(updateCamera.address())) {
             logger::warn("VR shadow cascade frustum fix: unexpected bytes at the frustum copy, skipped"sv);
             return;
         }
 
-        REL::Relocation<std::uintptr_t> store{ updateCamera + detail::kStoreOffset };
+        REL::Relocation<std::uintptr_t> store{ updateCamera.address() + detail::kStoreOffset };
         detail::SymmetrizeStub          stub(store.address() + detail::kStoreLength);
         stub.ready();
 
