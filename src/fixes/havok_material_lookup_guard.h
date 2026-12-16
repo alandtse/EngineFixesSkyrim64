@@ -148,10 +148,7 @@ namespace Fixes::HavokMaterialLookupGuard
 
         const auto moduleBase = REL::Module::get().base();
         const auto materialLookup = moduleBase + detail::kMaterialLookupRva;
-        if (!std::equal(
-                detail::kExpectedLookupEntry.begin(),
-                detail::kExpectedLookupEntry.end(),
-                reinterpret_cast<const std::uint8_t*>(materialLookup))) {
+        if (!REL::verify_code(materialLookup, detail::kExpectedLookupEntry)) {
             logger::warn("skipping Havok material lookup guard: patch-site signature mismatch or another plugin owns the site"sv);
             return;
         }

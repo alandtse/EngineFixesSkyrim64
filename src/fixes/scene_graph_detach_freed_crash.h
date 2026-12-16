@@ -2,7 +2,6 @@
 
 #include "installed_fixes.h"
 
-#include <algorithm>
 #include <cstdint>
 #include <cstring>
 
@@ -19,6 +18,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
 
         // sizeof(TEST RCX,RCX) + sizeof(JZ rel32) = 3 + (2 opcode + 4 rel32); resume = entry + 9.
         inline constexpr std::uintptr_t kPrologueLen = 9;
+        inline constexpr std::uint8_t   kEntryPrologue[] = { 0x48, 0x85, 0xC9, 0x0F, 0x84 };
 
         inline constexpr Site kSiteVR{ 0xDFDCF0 };
         // VisitCollisionObjectTree moved from 0xE87DF0 to 0x104D4C0 on AE1799.
@@ -101,8 +101,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             std::span<const std::uint8_t> a_expected)
         {
             REL::Relocation<std::uintptr_t> patch{ REL::Offset{ a_patchOffset } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(patch.address());
-            if (!std::equal(a_expected.begin(), a_expected.end(), bytes) ||
+            if (!REL::verify_code(patch.address(), a_expected.data(), a_expected.size()) ||
                 a_patchOffset + a_expected.size() != a_nextChildOffset) {
                 logger::warn("scene-graph child crash fix: unexpected bytes at {:X}, skipping site"sv,
                     a_patchOffset);
@@ -251,12 +250,9 @@ namespace Fixes::SceneGraphDetachFreedCrash
             REL::Relocation<std::uintptr_t> first{ REL::Offset{ kFirstPatch } };
             REL::Relocation<std::uintptr_t> second{ REL::Offset{ kSecondPatch } };
             REL::Relocation<std::uintptr_t> exitSite{ REL::Offset{ kExit } };
-            const auto*                     firstBytes = reinterpret_cast<const std::uint8_t*>(first.address());
-            const auto*                     secondBytes = reinterpret_cast<const std::uint8_t*>(second.address());
-            const auto*                     exitBytes = reinterpret_cast<const std::uint8_t*>(exitSite.address());
-            if (!std::equal(std::begin(kFirstExpected), std::end(kFirstExpected), firstBytes) ||
-                !std::equal(std::begin(kSecondExpected), std::end(kSecondExpected), secondBytes) ||
-                !std::equal(std::begin(kExitExpected), std::end(kExitExpected), exitBytes)) {
+            if (!REL::verify_code(first.address(), kFirstExpected) ||
+                !REL::verify_code(second.address(), kSecondExpected) ||
+                !REL::verify_code(exitSite.address(), kExitExpected)) {
                 logger::warn("recursive scene-node crash fix: unexpected bytes, skipping sites"sv);
                 return;
             }
@@ -318,8 +314,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             };
 
             REL::Relocation<std::uintptr_t> entry{ REL::Offset{ kEntryOffset } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(entry.address());
-            if (!std::equal(std::begin(kExpected), std::end(kExpected), bytes)) {
+            if (!REL::verify_code(entry.address(), kExpected)) {
                 logger::warn("multibound scene helper crash fix: unexpected bytes at {:X}, skipping"sv,
                     kEntryOffset);
                 return;
@@ -388,7 +383,6 @@ namespace Fixes::SceneGraphDetachFreedCrash
             std::size_t installed = 0;
             for (const auto& site : kSites) {
                 REL::Relocation<std::uintptr_t> patch{ REL::Offset{ site.patchOffset } };
-                const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(patch.address());
                 const std::uint8_t              expected[] = {
                     0x48, 0x8B, site.objectModRm,  // mov rax,[rsi/rdi]
                     0x48, 0x8B,                    // mov rcx,rsi/rdi
@@ -396,7 +390,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
                     0x48, 0x89, 0x6C, 0x24, site.stackDisplacement,
                     0xFF, 0x50, 0x18  // call [rax+18h]
                 };
-                if (!std::equal(std::begin(expected), std::end(expected), bytes) ||
+                if (!REL::verify_code(patch.address(), expected) ||
                     site.patchOffset + std::size(expected) != site.postCallOffset) {
                     logger::warn("multibound caller crash fix: unexpected bytes at {:X}, skipping site"sv,
                         site.patchOffset);
@@ -462,8 +456,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             };
 
             REL::Relocation<std::uintptr_t> entry{ REL::Offset{ kEntryOffset } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(entry.address());
-            if (!std::equal(std::begin(kExpected), std::end(kExpected), bytes)) {
+            if (!REL::verify_code(entry.address(), kExpected)) {
                 logger::warn("ObjectLOD recursive visitor crash fix: unexpected bytes at {:X}, skipping"sv,
                     kEntryOffset);
                 return;
@@ -516,8 +509,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             std::uint8_t a_vfuncOffset)
         {
             REL::Relocation<std::uintptr_t> patch{ REL::Offset{ a_patchOffset } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(patch.address());
-            if (!std::equal(a_expected.begin(), a_expected.end(), bytes)) {
+            if (!REL::verify_code(patch.address(), a_expected.data(), a_expected.size())) {
                 logger::warn("ObjectLOD reader crash fix: unexpected bytes at {:X}, skipping site"sv,
                     a_patchOffset);
                 return false;
@@ -591,8 +583,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             static_assert(0x12FC0DD + std::size(kInnerSecondExpected) == 0x12FC0F6);
 
             REL::Relocation<std::uintptr_t> linkedExit{ REL::Offset{ 0x1360065 } };
-            const auto*                     linkedExitBytes = reinterpret_cast<const std::uint8_t*>(linkedExit.address());
-            if (!std::equal(std::begin(kLinkedExitExpected), std::end(kLinkedExitExpected), linkedExitBytes)) {
+            if (!REL::verify_code(linkedExit.address(), kLinkedExitExpected)) {
                 logger::warn("ObjectLOD linked-reader crash fix: unexpected exit bytes, skipping sites"sv);
             } else {
                 std::size_t installed = 0;
@@ -666,8 +657,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             static_assert(kPatchOffset + std::size(kExpected) == kNextChildOffset);
 
             REL::Relocation<std::uintptr_t> patch{ REL::Offset{ kPatchOffset } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(patch.address());
-            if (!std::equal(std::begin(kExpected), std::end(kExpected), bytes)) {
+            if (!REL::verify_code(patch.address(), kExpected)) {
                 logger::warn("NiNode clone child crash fix: unexpected bytes at {:X}, skipping site"sv,
                     kPatchOffset);
                 return;
@@ -716,8 +706,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             static_assert(kPatchOffset + std::size(kExpected) == kResumeOffset);
 
             REL::Relocation<std::uintptr_t> patch{ REL::Offset{ kPatchOffset } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(patch.address());
-            if (!std::equal(std::begin(kExpected), std::end(kExpected), bytes)) {
+            if (!REL::verify_code(patch.address(), kExpected)) {
                 logger::warn("NiNode ProcessClone child crash fix: unexpected bytes at {:X}, skipping site"sv,
                     kPatchOffset);
                 return;
@@ -761,23 +750,14 @@ namespace Fixes::SceneGraphDetachFreedCrash
         };
 
         // VR/SE: mov rax,[rbx]; mov rcx,rbx; mov [rsp+0x40],rdi; call [rax+0x18].
-        inline bool LightAttachSubtreeSiteMatchesWithSpill(std::uintptr_t a_addr)
-        {
-            const auto* p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return p[0] == 0x48 && p[1] == 0x8B && p[2] == 0x03 &&
-                   p[3] == 0x48 && p[4] == 0x8B && p[5] == 0xCB &&
-                   p[6] == 0x48 && p[7] == 0x89 && p[8] == 0x7C && p[9] == 0x24 && p[10] == 0x40 &&
-                   p[11] == 0xFF && p[12] == 0x50 && p[13] == 0x18;
-        }
+        inline constexpr std::uint8_t kAttachSubtreeWithSpillExpected[] = {
+            0x48, 0x8B, 0x03, 0x48, 0x8B, 0xCB, 0x48, 0x89, 0x7C, 0x24, 0x40, 0xFF, 0x50, 0x18
+        };
 
         // AE: mov rax,[rbx]; mov rcx,rbx; call [rax+0x18] -- no interleaved stack spill.
-        inline bool LightAttachSubtreeSiteMatchesNoSpill(std::uintptr_t a_addr)
-        {
-            const auto* p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return p[0] == 0x48 && p[1] == 0x8B && p[2] == 0x03 &&
-                   p[3] == 0x48 && p[4] == 0x8B && p[5] == 0xCB &&
-                   p[6] == 0xFF && p[7] == 0x50 && p[8] == 0x18;
-        }
+        inline constexpr std::uint8_t kAttachSubtreeNoSpillExpected[] = {
+            0x48, 0x8B, 0x03, 0x48, 0x8B, 0xCB, 0xFF, 0x50, 0x18
+        };
 
         // When AsNode() misses, the function falls through to a second dispatch (slot 0x38) on the same RBX.
         struct LightAttachSubtreeFallbackPatch final : Xbyak::CodeGenerator
@@ -807,13 +787,9 @@ namespace Fixes::SceneGraphDetachFreedCrash
         };
 
         // Byte-identical across VR/SE/AE: mov rax,[rbx]; mov rcx,rbx; call [rax+0x38].
-        inline bool LightAttachSubtreeFallbackSiteMatches(std::uintptr_t a_addr)
-        {
-            const auto* p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return p[0] == 0x48 && p[1] == 0x8B && p[2] == 0x03 &&
-                   p[3] == 0x48 && p[4] == 0x8B && p[5] == 0xCB &&
-                   p[6] == 0xFF && p[7] == 0x50 && p[8] == 0x38;
-        }
+        inline constexpr std::uint8_t kAttachSubtreeFallbackExpected[] = {
+            0x48, 0x8B, 0x03, 0x48, 0x8B, 0xCB, 0xFF, 0x50, 0x38
+        };
 
         struct AttachSubtreeOffsets
         {
@@ -843,7 +819,8 @@ namespace Fixes::SceneGraphDetachFreedCrash
                                                         kAttachSubtreeSE;
 
             REL::Relocation<std::uintptr_t> hook{ REL::Offset{ offsets.hook } };
-            const bool                      matches = hasStackSpill ? LightAttachSubtreeSiteMatchesWithSpill(hook.address()) : LightAttachSubtreeSiteMatchesNoSpill(hook.address());
+            const bool                      matches = hasStackSpill ? REL::verify_code(hook.address(), kAttachSubtreeWithSpillExpected) :
+                                                                      REL::verify_code(hook.address(), kAttachSubtreeNoSpillExpected);
             if (!matches) {
                 logger::warn("BSLight::AttachSubtree AsNode guard: unexpected bytes at {:X}, skipping"sv, offsets.hook);
                 return;
@@ -856,7 +833,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             EF_INSTALLED("SceneGraphDetachFreedCrash"sv, "installed BSLight::AttachSubtree AsNode guard"sv);
 
             REL::Relocation<std::uintptr_t> fallbackHook{ REL::Offset{ offsets.fallbackHook } };
-            if (!LightAttachSubtreeFallbackSiteMatches(fallbackHook.address())) {
+            if (!REL::verify_code(fallbackHook.address(), kAttachSubtreeFallbackExpected)) {
                 logger::warn(
                     "BSLight::AttachSubtree fallback guard: unexpected bytes at {:X}, skipping"sv, offsets.fallbackHook);
                 return;
@@ -914,8 +891,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             };
 
             REL::Relocation<std::uintptr_t> hook{ REL::Offset{ kHookOffset } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(hook.address());
-            if (!std::equal(std::begin(kExpected), std::end(kExpected), bytes)) {
+            if (!REL::verify_code(hook.address(), kExpected)) {
                 logger::warn("VisitCollisionObjectTree array guard: unexpected bytes at {:X}, skipping"sv,
                     kHookOffset);
                 return;
@@ -939,12 +915,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
         std::uintptr_t entryAddr = REL::Relocation<std::uintptr_t>{ REL::Offset{ site.entryOffset } }.address();
 
         // Verify the displaced prologue is test rcx,rcx; jz rel32 before caving it.
-        auto prologueMatches = [](std::uintptr_t a_addr) {
-            const auto* p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return p[0] == 0x48 && p[1] == 0x85 && p[2] == 0xC9 && p[3] == 0x0F && p[4] == 0x84;
-        };
-
-        if (!prologueMatches(entryAddr)) {
+        if (!REL::verify_code(entryAddr, detail::kEntryPrologue)) {
             // Hardcoded offset is stale -- fall back to a whole-module signature scan.
             if (REL::Module::IsAE()) {
                 if (auto found = util::FindUniqueSignature(detail::kEntrySignatureAE, moduleBase, moduleEnd)) {
@@ -956,7 +927,7 @@ namespace Fixes::SceneGraphDetachFreedCrash
             }
         }
 
-        if (!prologueMatches(entryAddr)) {
+        if (!REL::verify_code(entryAddr, detail::kEntryPrologue)) {
             logger::warn("scene-graph detach crash fix: unexpected prologue at {:X}, skipping"sv,
                 site.entryOffset);
             return;

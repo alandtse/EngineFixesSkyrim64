@@ -48,8 +48,7 @@ namespace Fixes::DoubleReleaseTripleComPtrTeardown
             return;
 
         REL::Relocation<std::uintptr_t> target{ REL::Offset{ site->patchRva } };
-        const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(target.address());
-        if (!std::equal(detail::kExpected.begin(), detail::kExpected.end(), bytes)) {
+        if (!REL::verify_code(target.address(), detail::kExpected)) {
             logger::warn("double-release triple-COM-ptr teardown fix: unexpected bytes at {:X}, skipping"sv,
                 site->patchRva);
             return;

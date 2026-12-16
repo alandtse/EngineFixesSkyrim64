@@ -81,12 +81,6 @@ namespace Fixes::LoadFormDataStaleFormCrash
             std::scoped_lock lock{ queuedMutex };
             queuedRefIDs.clear();
         }
-
-        template <std::size_t N>
-        inline bool Matches(std::uintptr_t a_address, const std::array<std::uint8_t, N>& a_expected)
-        {
-            return std::memcmp(reinterpret_cast<const void*>(a_address), a_expected.data(), N) == 0;
-        }
     }
 
     inline void Install()
@@ -105,10 +99,10 @@ namespace Fixes::LoadFormDataStaleFormCrash
         const auto initAndFinishLoadForms = RELOCATION_ID(34645, 35567).address();
 
         const bool isAE = REL::Module::IsAE();
-        if (!detail::Matches(getForm, isAE ? kGetFormAE : kGetFormFlat) ||
-            !detail::Matches(getReference, isAE ? kGetReferenceAE : kGetReferenceFlat) ||
-            !detail::Matches(queueReferenceLoad, kQueueReferenceLoad) ||
-            !detail::Matches(initAndFinishLoadForms, isAE ? kInitAE : kInitFlat)) {
+        if (!REL::verify_code(getForm, isAE ? kGetFormAE : kGetFormFlat) ||
+            !REL::verify_code(getReference, isAE ? kGetReferenceAE : kGetReferenceFlat) ||
+            !REL::verify_code(queueReferenceLoad, kQueueReferenceLoad) ||
+            !REL::verify_code(initAndFinishLoadForms, isAE ? kInitAE : kInitFlat)) {
             logger::warn("skipping BGSLoadFormData stale form guard: function signature mismatch"sv);
             return;
         }

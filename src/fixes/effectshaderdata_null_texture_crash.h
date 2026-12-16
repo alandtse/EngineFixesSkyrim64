@@ -34,11 +34,6 @@ namespace Fixes::EffectShaderDataNullTextureCrash
         inline constexpr std::array<std::uint8_t, 8>  kPaletteTextureBytes{ 0x48, 0x8B, 0x46, 0x18, 0x48, 0x8B, 0x40, 0x48 };
         inline constexpr std::array<std::uint8_t, 16> kVRBaseTextureBytes{ 0x48, 0x8B, 0x46, 0x10, 0x48, 0x8B, 0xAC, 0x24, 0xA8, 0x00, 0x00, 0x00, 0x48, 0x8B, 0x40, 0x48 };
 
-        inline bool BytesMatch(std::uintptr_t a_addr, const std::uint8_t* a_expected, std::size_t a_len)
-        {
-            return std::equal(a_expected, a_expected + a_len, reinterpret_cast<const std::uint8_t*>(a_addr));
-        }
-
         struct Patch final : Xbyak::CodeGenerator
         {
             // Null-checks the texture pointer before the +0x48 load; a null texture leaves RAX = 0,
@@ -63,7 +58,7 @@ namespace Fixes::EffectShaderDataNullTextureCrash
         inline void InstallSite(std::uintptr_t a_site, const std::uint8_t* a_expected, std::size_t a_len,
             std::uint32_t a_fieldOffset, bool a_vrInterleave, SKSE::Trampoline& a_trampoline)
         {
-            if (!BytesMatch(a_site, a_expected, a_len)) {
+            if (!REL::verify_code(a_site, a_expected, a_len)) {
                 logger::warn("effect shader data null texture crash fix: unexpected bytes at patch site, skipping"sv);
                 return;
             }

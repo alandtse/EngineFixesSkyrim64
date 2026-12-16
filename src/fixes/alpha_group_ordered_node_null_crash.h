@@ -4,7 +4,6 @@
 
 #include <array>
 #include <atomic>
-#include <cstring>
 
 // The alpha-group accumulate step does `node = FindBSOrderedNodeAncestor(geometry)` and passes
 // `&node->worldBound` to BSShaderAccumulator::StartGroupingAlphas without a null check.
@@ -47,7 +46,7 @@ namespace Fixes::AlphaGroupOrderedNodeNullCrash
     {
         REL::Relocation<std::uintptr_t> target{ RELOCATION_ID(101142, 108126) };  // FindBSOrderedNodeAncestor
 
-        if (std::memcmp(reinterpret_cast<const void*>(target.address()), detail::kExpectedPrologue, sizeof(detail::kExpectedPrologue)) != 0) {
+        if (!REL::verify_code(target.address(), detail::kExpectedPrologue)) {
             logger::warn("alpha group ordered node crash fix: unexpected bytes at {:X}, skipping"sv, target.address());
             return;
         }
