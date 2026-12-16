@@ -7,48 +7,52 @@
 #include <cstring>
 
 // UpdateCamera fits the sun cascades to the frustum's right and top edges only, so an asymmetric HMD
-// frustum loses the bottom of the view; the patch widens the engine's stack copy of the frustum.
+// frustum loses the bottom of the view; the hook passes it a copy of the camera with a widened frustum.
 
 namespace Fixes::VRShadowCascadeFrustum
 {
     namespace detail
     {
+        inline constexpr std::size_t    kUpdateCameraSlot = 0x10;
         inline constexpr std::ptrdiff_t kViewFrustumOffsetVR = 0x1CC;
-        inline constexpr std::size_t    kLoadOffset = 0x88;
-        inline constexpr std::size_t    kStoreOffset = 0x8F;
-        inline constexpr std::size_t    kStoreLength = 7;
+        inline constexpr std::size_t    kCameraCopySize = kViewFrustumOffsetVR + sizeof(RE::NiFrustum);
 
-        // MOVUPS XMM0,[RDX+0x1CC] ; MOVUPS [RBP+0xF8],XMM0
-        inline constexpr std::array<std::uint8_t, 14> kExpectedBytes{
-            0x0F, 0x10, 0x82, 0xCC, 0x01, 0x00, 0x00,
-            0x0F, 0x11, 0x85, 0xF8, 0x00, 0x00, 0x00
-        };
-
-        inline bool SiteMatches(std::uintptr_t a_function)
+        struct UpdateCamera
         {
-            return std::memcmp(reinterpret_cast<const void*>(a_function + kLoadOffset), kExpectedBytes.data(), kExpectedBytes.size()) == 0;
-        }
-    }
+            static bool thunk(RE::BSShadowDirectionalLight* a_light, const RE::NiCamera* a_camera)
+            {
+                if (!a_camera)
+                    return func(a_light, a_camera);
 
-    static_assert(detail::kViewFrustumOffsetVR + offsetof(RE::NiFrustum, bOrtho) == detail::kCameraOrthoOffset);
+                alignas(16) std::array<std::byte, kCameraCopySize> copy;
+                std::memcpy(copy.data(), a_camera, copy.size());
+
+                RE::NiFrustum frustum;
+                std::memcpy(&frustum, copy.data() + kViewFrustumOffsetVR, sizeof(frustum));
+                frustum = Symmetrize(frustum);
+                std::memcpy(copy.data() + kViewFrustumOffsetVR, &frustum, sizeof(frustum));
+
+                return func(a_light, reinterpret_cast<const RE::NiCamera*>(copy.data()));
+            }
+
+            static inline REL::Relocation<decltype(thunk)> func;
+        };
+    }
 
     inline void Install()
     {
         if (!REL::Module::IsVR())
             return;
 
-        REL::Relocation<std::uintptr_t> updateCamera{ RELOCATION_ID(101499, 108496) };
-        if (!detail::SiteMatches(updateCamera.address())) {
-            logger::warn("VR shadow cascade frustum fix: unexpected bytes at the frustum copy, skipped"sv);
+        REL::Relocation<std::uintptr_t> vtable{ RE::VTABLE_BSShadowDirectionalLight[0] };
+        REL::Relocation<std::uintptr_t> expected{ RELOCATION_ID(101499, 108496) };
+        const auto                      target = reinterpret_cast<const std::uintptr_t*>(vtable.address())[detail::kUpdateCameraSlot];
+        if (target != expected.address()) {
+            logger::warn("VR shadow cascade frustum fix: unexpected UpdateCamera target, skipped"sv);
             return;
         }
 
-        REL::Relocation<std::uintptr_t> store{ updateCamera.address() + detail::kStoreOffset };
-        detail::SymmetrizeStub          stub(store.address() + detail::kStoreLength);
-        stub.ready();
-
-        auto& trampoline = SKSE::GetTrampoline();
-        store.write_branch<5>(trampoline.allocate(stub));
+        detail::UpdateCamera::func = vtable.write_vfunc(detail::kUpdateCameraSlot, detail::UpdateCamera::thunk);
 
         EF_INSTALLED("VRShadowCascadeFrustum"sv, "installed VR shadow cascade frustum fix"sv);
     }
