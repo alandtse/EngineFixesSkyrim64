@@ -258,6 +258,12 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME ShaderTechniqueGuard COMMAND shader_technique_guard_test)
     set_tests_properties(ShaderTechniqueGuard PROPERTIES TIMEOUT 10)
+    add_executable(vr_shadow_cascade_frustum_test tests/vr_shadow_cascade_frustum.cpp)
+    target_compile_features(vr_shadow_cascade_frustum_test PRIVATE cxx_std_23)
+    target_compile_definitions(vr_shadow_cascade_frustum_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(vr_shadow_cascade_frustum_test PRIVATE xbyak::xbyak)
+    add_test(NAME VRShadowCascadeFrustum COMMAND vr_shadow_cascade_frustum_test)
+    set_tests_properties(VRShadowCascadeFrustum PROPERTIES TIMEOUT 10)
 endif()
 
 # ---- Post build ----
