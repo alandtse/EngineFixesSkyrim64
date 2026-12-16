@@ -79,6 +79,7 @@
 #include "torch_landscape.h"
 #include "trishape_release_buffer_guard.h"
 #include "vertical_look_sensitivity.h"
+#include "vr_shadow_cascade_frustum.h"
 #include "weapon_block_scaling.h"
 
 namespace Fixes
@@ -310,6 +311,9 @@ namespace Fixes
 
         if (Settings::Fixes::bShadowSceneCrash.GetValue())
             ShadowSceneCrash::Install();
+
+        if (Settings::Fixes::bVRShadowCascadeFrustum.GetValue())
+            VRShadowCascadeFrustum::Install();
 
         if (Settings::Fixes::bLockpickingMenuInitCrash.GetValue())
             LockpickingMenuInitCrash::Install();
