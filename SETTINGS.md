@@ -91,6 +91,7 @@ a regression, disable the settings introduced at or after the first broken relea
 | `bCopyBoneTransformNullCrash` | `true` | 7.4.0 | (VR-only) fixes a null-pointer crash when an actor's animation references a bone name absent from its skeleton (modded/mismatched skeleton) |
 | `bHavokMaterialLookupGuard` | `true` | 7.4.9 | (VR-only) validates compressed-mesh material lookup results before Skyrim dereferences the material table |
 | `bShadowSceneCrash` | `true` | 7.1.0 | (VR-only) fixes a null-pointer crash in shadow scene light processing distinct from the SE/AE shadowscenenode fix |
+| `bVRShadowCascadeFrustum` | `true` | 7.18.0 | (VR-only) fixes sun shadow cascades leaving out the bottom of the asymmetric HMD view (sunlight showing through walls); fits the cascades to the widened view frustum |
 | `bLockpickingMenuInitCrash` | `true` | 7.4.4 | (VR-only) guards the LockpickingMenu against a null-pointer crash when its lock/pick 3D models aren't loaded yet on the first frame |
 | `bBSOpenVRHandIndexNullCrash` | `true` | 7.4.7 | (VR-only) guards BSOpenVR::GetTrackedDeviceIndexForHand against a null-pointer crash when the VR hand-device API is queried while the HMD is asleep / OpenVR is not initialized (no SteamVR null driver loaded) |
 | `bMessageBoxMainMenu` | `true` | 7.13.0 | (VR-only) fixes MessageBox dialogs and the Console not being drawn on the main-menu VR UI quad; preserves modal and input order |
@@ -153,6 +154,7 @@ a regression, disable the settings introduced at or after the first broken relea
 
 ## Settings by release
 
+- **7.18.0**: `bVRShadowCascadeFrustum`
 - **7.17.0**: `bRemovedLightSurfaceLists`
 - **7.16.0**: `bTangentSpaceSignedIndexCrash`, `bNavMeshObstacleNullGuard`
 - **7.15.0**: `bAlphaDistanceSort`

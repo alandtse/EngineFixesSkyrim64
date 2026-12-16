@@ -1,3 +1,20 @@
+## [7.18.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.17.3...v7.18.0) (2026-12-16)
+
+### Features
+
+* **vr:** fit sun shadow cascades to HMD view ([#126](https://github.com/alandtse/EngineFixesSkyrim64/issues/126)) ([146fc6f](https://github.com/alandtse/EngineFixesSkyrim64/commit/146fc6ff20dffc87485546d06f316cce9d91ce02)), closes [alandtse/open-shaders#1526](https://github.com/alandtse/open-shaders/issues/1526)
+
+### Refactors
+
+* use REL::verify_code for patch checks ([#127](https://github.com/alandtse/EngineFixesSkyrim64/issues/127)) ([28b4794](https://github.com/alandtse/EngineFixesSkyrim64/commit/28b47943779b096cc6156936c1831de63b76090d))
+
+
+### New Settings
+
+* `[Fixes] bVRShadowCascadeFrustum` (default `true`) — (VR-only) fixes sun shadow cascades leaving out the bottom of the asymmetric HMD view (sunlight showing through walls); fits the cascades to the widened view frustum
+
+The full settings reference, including the release each setting first appeared in, is in [SETTINGS.md](SETTINGS.md).
+
 ## [7.17.3](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.17.2...v7.17.3) (2026-12-13)
 
 ### Bug Fixes
