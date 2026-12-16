@@ -65,9 +65,8 @@ namespace Fixes::SubIndexTriShapeCreateNullCrash
         inline void InstallForRuntime(const RuntimeInfo& a_info)
         {
             REL::Relocation<std::uintptr_t> hook{ REL::Offset{ a_info.hookRva } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(hook.address());
             const auto                      expected = ExpectedBytes(a_info.isRDI);
-            if (!std::equal(expected.begin(), expected.end(), bytes)) {
+            if (!REL::verify_code(hook.address(), expected)) {
                 logger::warn("skipping SubIndexTriShapeCreateNullCrash guard: unexpected bytes at {:X}"sv, a_info.hookRva);
                 return;
             }
@@ -134,9 +133,8 @@ namespace Fixes::SubIndexTriShapeCreateNullCrash
         inline void InstallNullThisAtOffsetGuardForRuntime(const FinalizeSegmentsInfo& a_info, std::string_view a_name)
         {
             REL::Relocation<std::uintptr_t> hook{ REL::Offset{ a_info.entryRva } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(hook.address());
             const auto                      expected = FinalizeSegmentsExpectedBytes(a_info.runtimeDataOffset);
-            if (!std::equal(expected.begin(), expected.end(), bytes)) {
+            if (!REL::verify_code(hook.address(), expected)) {
                 logger::warn("skipping SubIndexTriShapeCreateNullCrash {} guard: unexpected bytes at {:X}"sv, a_name,
                     a_info.entryRva);
                 return;
@@ -216,9 +214,8 @@ namespace Fixes::SubIndexTriShapeCreateNullCrash
         inline void InstallGetNumSegmentsGuardForRuntime(const GetNumSegmentsInfo& a_info)
         {
             REL::Relocation<std::uintptr_t> hook{ REL::Offset{ a_info.entryRva } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(hook.address());
             const auto                      expected = GetNumSegmentsExpectedBytes(a_info.nonSegmentedOffset);
-            if (!std::equal(expected.begin(), expected.end(), bytes)) {
+            if (!REL::verify_code(hook.address(), expected)) {
                 logger::warn("skipping SubIndexTriShapeCreateNullCrash GetNumSegments guard: unexpected bytes at {:X}"sv,
                     a_info.entryRva);
                 return;
@@ -281,9 +278,7 @@ namespace Fixes::SubIndexTriShapeCreateNullCrash
         inline void InstallRecomputeSegmentDataGuardForRuntime(const RecomputeSegmentDataInfo& a_info)
         {
             REL::Relocation<std::uintptr_t> hook{ REL::Offset{ a_info.entryRva } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(hook.address());
-            if (!std::equal(a_info.displacedBytes.begin(), a_info.displacedBytes.begin() + a_info.displacedLen,
-                    bytes)) {
+            if (!REL::verify_code(hook.address(), a_info.displacedBytes.data(), a_info.displacedLen)) {
                 logger::warn(
                     "skipping SubIndexTriShapeCreateNullCrash RecomputeSegmentData guard: unexpected bytes at {:X}"sv,
                     a_info.entryRva);
@@ -351,9 +346,7 @@ namespace Fixes::SubIndexTriShapeCreateNullCrash
         inline void InstallCallerGuardForRuntime(const CallerGuardInfo& a_info)
         {
             REL::Relocation<std::uintptr_t> hook{ REL::Offset{ a_info.hookRva } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(hook.address());
-            if (!std::equal(a_info.displacedBytes.begin(), a_info.displacedBytes.begin() + a_info.displacedLen,
-                    bytes)) {
+            if (!REL::verify_code(hook.address(), a_info.displacedBytes.data(), a_info.displacedLen)) {
                 logger::warn("skipping SubIndexTriShapeCreateNullCrash caller guard: unexpected bytes at {:X}"sv,
                     a_info.hookRva);
                 return;

@@ -182,8 +182,7 @@ namespace Fixes::BatchRendererRenderPassArrayUAF
         inline bool SiteMatchesApplyPassRcx(std::uintptr_t a_addr)
         {
             static constexpr std::uint8_t kExpected[] = { 0x21, 0x6A, 0x28, 0x33, 0xDB, 0x48, 0x89, 0x1C, 0xCA };
-            const auto*                   p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(std::begin(kExpected), std::end(kExpected), p);
+            return REL::verify_code(a_addr, kExpected);
         }
 
         // Same shape as PatchApplyPassRcx, but AE encodes the MOV's index register as RAX.
@@ -216,8 +215,7 @@ namespace Fixes::BatchRendererRenderPassArrayUAF
         inline bool SiteMatchesApplyPassRax(std::uintptr_t a_addr)
         {
             static constexpr std::uint8_t kExpected[] = { 0x21, 0x6A, 0x28, 0x33, 0xDB, 0x48, 0x89, 0x1C, 0xC2 };
-            const auto*                   p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(std::begin(kExpected), std::end(kExpected), p);
+            return REL::verify_code(a_addr, kExpected);
         }
 
         struct PatchGetRenderPassIndex final : Xbyak::CodeGenerator
@@ -257,8 +255,7 @@ namespace Fixes::BatchRendererRenderPassArrayUAF
                 0x48, 0x89, 0x39, 0x48, 0x89, 0x79, 0x08, 0x48, 0x89, 0x79, 0x10,
                 0x48, 0x89, 0x79, 0x18, 0x48, 0x89, 0x79, 0x20, 0x89, 0x79, 0x28
             };
-            const auto* p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(std::begin(kExpected), std::end(kExpected), p);
+            return REL::verify_code(a_addr, kExpected);
         }
 
         // Reload renderPass._data for every probe because rendering a pass can clear
@@ -292,8 +289,7 @@ namespace Fixes::BatchRendererRenderPassArrayUAF
         inline bool SiteMatchesFindNextPass(std::uintptr_t a_addr)
         {
             static constexpr std::uint8_t kExpected[] = { 0x49, 0x8B, 0x4B, 0x08, 0x4A, 0x8D, 0x14, 0x03 };
-            const auto*                   p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(std::begin(kExpected), std::end(kExpected), p);
+            return REL::verify_code(a_addr, kExpected);
         }
 
         struct PatchLoadPass final : Xbyak::CodeGenerator
@@ -323,8 +319,7 @@ namespace Fixes::BatchRendererRenderPassArrayUAF
         inline bool SiteMatchesLoadPass(std::uintptr_t a_addr)
         {
             static constexpr std::uint8_t kExpected[] = { 0x48, 0x8B, 0x46, 0x08, 0x48, 0x8B, 0x1C, 0xD0 };
-            const auto*                   p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(std::begin(kExpected), std::end(kExpected), p);
+            return REL::verify_code(a_addr, kExpected);
         }
 
         // AE-only encoding of PatchFindNextPass: the pointer is in R10 (not R11), the
@@ -359,8 +354,7 @@ namespace Fixes::BatchRendererRenderPassArrayUAF
         inline bool SiteMatchesFindNextPassAE(std::uintptr_t a_addr)
         {
             static constexpr std::uint8_t kExpected[] = { 0x49, 0x8B, 0x4A, 0x08, 0x4B, 0x8D, 0x14, 0x03 };
-            const auto*                   p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(std::begin(kExpected), std::end(kExpected), p);
+            return REL::verify_code(a_addr, kExpected);
         }
 
         // AE-only encoding of PatchLoadPass: the pointer is in RDI (not RSI), and the
@@ -394,8 +388,7 @@ namespace Fixes::BatchRendererRenderPassArrayUAF
         inline bool SiteMatchesLoadPassAE(std::uintptr_t a_addr)
         {
             static constexpr std::uint8_t kExpected[] = { 0x48, 0x8B, 0x47, 0x08, 0x49, 0x8D, 0x14, 0x4A, 0x48, 0x8B, 0x1C, 0xD0 };
-            const auto*                   p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(std::begin(kExpected), std::end(kExpected), p);
+            return REL::verify_code(a_addr, kExpected);
         }
 
         template <class PatchT>

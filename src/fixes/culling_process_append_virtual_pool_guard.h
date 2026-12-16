@@ -1,6 +1,5 @@
 #pragma once
 
-#include <algorithm>
 #include <atomic>
 #include <cstdint>
 
@@ -58,8 +57,7 @@ namespace Fixes::CullingProcessAppendVirtualPoolGuard
         const auto cullingTarget = reinterpret_cast<const std::uintptr_t*>(cullingVtbl.address())[detail::kAppendVirtualSlot];
         const auto parabolicTarget = reinterpret_cast<const std::uintptr_t*>(parabolicVtbl.address())[detail::kAppendVirtualSlot];
         if (cullingTarget != parabolicTarget ||
-            !std::equal(std::begin(detail::kExpectedPrologue), std::end(detail::kExpectedPrologue),
-                reinterpret_cast<const std::uint8_t*>(cullingTarget))) {
+            !REL::verify_code(cullingTarget, detail::kExpectedPrologue)) {
             logger::warn("culling process AppendVirtual pool guard: unexpected slot {:#x} target, skipping"sv, detail::kAppendVirtualSlot);
             return;
         }

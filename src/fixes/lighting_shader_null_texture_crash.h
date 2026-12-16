@@ -10,12 +10,8 @@ namespace Fixes::LightingShaderNullTextureCrash
     {
         inline constexpr std::uintptr_t kDisplacedBytes = 0x8;
 
-        inline bool SignatureMatches(std::uintptr_t a_addr)
-        {
-            const auto* p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            // MOV RAX,[RDX+0x48]; (MOV EDX,[R8+0x70] begins with 0x41)
-            return p[0] == 0x48 && p[1] == 0x8B && p[2] == 0x42 && p[3] == 0x48 && p[4] == 0x41;
-        }
+        // MOV RAX,[RDX+0x48]; (MOV EDX,[R8+0x70] begins with 0x41)
+        inline constexpr std::uint8_t kExpected[] = { 0x48, 0x8B, 0x42, 0x48, 0x41 };
 
         struct Patch final : Xbyak::CodeGenerator
         {
@@ -39,7 +35,7 @@ namespace Fixes::LightingShaderNullTextureCrash
     {
         REL::Relocation<std::uintptr_t> target{ RELOCATION_ID(100587, 107329) };
 
-        if (detail::SignatureMatches(target.address())) {
+        if (REL::verify_code(target.address(), detail::kExpected)) {
             detail::Patch p(target.address() + detail::kDisplacedBytes);
             p.ready();
             auto& trampoline = SKSE::GetTrampoline();

@@ -2,7 +2,6 @@
 
 #include "installed_fixes.h"
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
 
@@ -301,7 +300,7 @@ namespace Fixes::BatchRendererShaderTechniqueUAF
             const std::uintptr_t entry = REL::Relocation<std::uintptr_t>{ REL::Offset{ site.entry } }.address();
             const std::uintptr_t call = entry + kAECallDelta;
 
-            if (!std::equal(std::begin(kExpectedAE), std::end(kExpectedAE), reinterpret_cast<const std::uint8_t*>(call))) {
+            if (!REL::verify_code(call, kExpectedAE)) {
                 logger::warn("batchrenderer shader technique UAF fix: unexpected bytes at {:X}, skipping"sv,
                     site.entry + kAECallDelta);
                 return;
@@ -313,7 +312,7 @@ namespace Fixes::BatchRendererShaderTechniqueUAF
             EF_INSTALLED("BatchRendererShaderTechniqueUAF"sv, "installed batchrenderer shader technique UAF fix (ae)"sv);
 
             const std::uintptr_t materialCall = entry + kAEMaterialCallDelta;
-            if (!std::equal(std::begin(kExpectedAEMaterial), std::end(kExpectedAEMaterial), reinterpret_cast<const std::uint8_t*>(materialCall))) {
+            if (!REL::verify_code(materialCall, kExpectedAEMaterial)) {
                 logger::warn("batchrenderer shader technique UAF fix: unexpected bytes at {:X}, skipping material guard"sv,
                     site.entry + kAEMaterialCallDelta);
                 return;
@@ -324,7 +323,7 @@ namespace Fixes::BatchRendererShaderTechniqueUAF
             EF_INSTALLED("BatchRendererShaderTechniqueUAF"sv, "installed batchrenderer shader technique UAF fix (ae, material)"sv);
 
             const std::uintptr_t restoreCall = entry + kAERestoreCallDelta;
-            if (!std::equal(std::begin(kExpectedAERestore), std::end(kExpectedAERestore), reinterpret_cast<const std::uint8_t*>(restoreCall))) {
+            if (!REL::verify_code(restoreCall, kExpectedAERestore)) {
                 logger::warn("batchrenderer shader technique UAF fix: unexpected bytes at {:X}, skipping restore guard"sv,
                     site.entry + kAERestoreCallDelta);
                 return;
@@ -341,7 +340,7 @@ namespace Fixes::BatchRendererShaderTechniqueUAF
             const std::uintptr_t call = REL::Relocation<std::uintptr_t>{ REL::Offset{ a_site.callOffset } }.address();
             const std::uintptr_t bail = REL::Relocation<std::uintptr_t>{ REL::Offset{ a_site.bailOffset } }.address();
 
-            if (!std::equal(std::begin(kExpectedSEVR), std::end(kExpectedSEVR), reinterpret_cast<const std::uint8_t*>(call))) {
+            if (!REL::verify_code(call, kExpectedSEVR)) {
                 logger::warn("batchrenderer shader technique UAF fix: unexpected bytes at {:X}, skipping"sv, a_site.callOffset);
                 return;
             }
@@ -352,7 +351,7 @@ namespace Fixes::BatchRendererShaderTechniqueUAF
             EF_INSTALLED("BatchRendererShaderTechniqueUAF"sv, "installed batchrenderer shader technique UAF fix (se/vr)"sv);
 
             const std::uintptr_t materialCall = REL::Relocation<std::uintptr_t>{ REL::Offset{ a_materialCallOffset } }.address();
-            if (!std::equal(std::begin(kExpectedSEVRMaterial), std::end(kExpectedSEVRMaterial), reinterpret_cast<const std::uint8_t*>(materialCall))) {
+            if (!REL::verify_code(materialCall, kExpectedSEVRMaterial)) {
                 logger::warn("batchrenderer shader technique UAF fix: unexpected bytes at {:X}, skipping material guard"sv,
                     a_materialCallOffset);
                 return;
@@ -363,7 +362,7 @@ namespace Fixes::BatchRendererShaderTechniqueUAF
             EF_INSTALLED("BatchRendererShaderTechniqueUAF"sv, "installed batchrenderer shader technique UAF fix (se/vr, material)"sv);
 
             const std::uintptr_t restoreCall = REL::Relocation<std::uintptr_t>{ REL::Offset{ a_restoreSite.callOffset } }.address();
-            if (!std::equal(std::begin(kExpectedSEVRRestore), std::end(kExpectedSEVRRestore), reinterpret_cast<const std::uint8_t*>(restoreCall))) {
+            if (!REL::verify_code(restoreCall, kExpectedSEVRRestore)) {
                 logger::warn("batchrenderer shader technique UAF fix: unexpected bytes at {:X}, skipping restore guard"sv,
                     a_restoreSite.callOffset);
                 return;

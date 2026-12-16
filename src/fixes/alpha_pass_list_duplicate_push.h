@@ -4,7 +4,6 @@
 
 #include <atomic>
 #include <cstdint>
-#include <cstring>
 
 // GeometryGroup::AppendPass links a pass into a linked (alpha) group through the single
 // BSRenderPass::passGroupNext field with no membership check, so re-pushing a pass that is still
@@ -65,7 +64,7 @@ namespace Fixes::AlphaPassListDuplicatePush
     {
         REL::Relocation<std::uintptr_t> target{ RELOCATION_ID(100838, 107626) };  // GeometryGroup::AppendPass
 
-        if (std::memcmp(reinterpret_cast<const void*>(target.address()), detail::kExpectedPrologue, sizeof(detail::kExpectedPrologue)) != 0) {
+        if (!REL::verify_code(target.address(), detail::kExpectedPrologue)) {
             logger::warn("alpha pass list duplicate push fix: unexpected bytes at {:X}, skipping"sv, target.address());
             return;
         }

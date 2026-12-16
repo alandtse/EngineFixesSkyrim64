@@ -2,7 +2,6 @@
 
 #include "installed_fixes.h"
 
-#include <cstring>
 #include <mutex>
 
 namespace Fixes::JobListRace
@@ -34,18 +33,12 @@ namespace Fixes::JobListRace
         // AE: mov rax,rsp; push rsi/rdi/r14; sub rsp,0x60; mov qword [rax-0x50],-2
         inline constexpr std::uint8_t kUpdateNonHighActorsPrologueAE[] = { 0x48, 0x8B, 0xC4, 0x56, 0x57, 0x41, 0x56, 0x48, 0x83, 0xEC, 0x60, 0x48, 0xC7, 0x40, 0xB0, 0xFE, 0xFF, 0xFF, 0xFF };
 
-        template <std::size_t N>
-        inline bool PrologueMatches(const std::uintptr_t a_addr, const std::uint8_t (&a_expected)[N])
-        {
-            return std::memcmp(reinterpret_cast<const void*>(a_addr), a_expected, N) == 0;
-        }
-
         inline bool Install()
         {
             const auto updateAddr = RELOCATION_ID(40291, 41301).address();
             const auto animAddr = RELOCATION_ID(38090, 39045).address();
-            const bool updateMatches = REL::Module::IsAE() ? PrologueMatches(updateAddr, kUpdateNonHighActorsPrologueAE) : PrologueMatches(updateAddr, kUpdateNonHighActorsPrologueFlat);
-            if (!updateMatches || !PrologueMatches(animAddr, kJobTesAnimationPrologue)) {
+            const bool updateMatches = REL::Module::IsAE() ? REL::verify_code(updateAddr, kUpdateNonHighActorsPrologueAE) : REL::verify_code(updateAddr, kUpdateNonHighActorsPrologueFlat);
+            if (!updateMatches || !REL::verify_code(animAddr, kJobTesAnimationPrologue)) {
                 logger::warn("job list race fix skipped: UpdateNonHighActors or Job_TES_animation prologue does not match"sv);
                 return false;
             }
