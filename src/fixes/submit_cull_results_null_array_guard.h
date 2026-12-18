@@ -37,7 +37,7 @@ namespace Fixes::SubmitCullResultsNullArrayGuard
                 }
                 a_objects = reinterpret_cast<Objects_t*>(emptyArray.data());
             }
-            orig_Submit.call<void>(a_this, a_objects, a_camera, a_filterByFlag, a_useJobs);
+            orig_Submit.unsafe_call<void>(a_this, a_objects, a_camera, a_filterByFlag, a_useJobs);
         }
     }
 
@@ -53,6 +53,10 @@ namespace Fixes::SubmitCullResultsNullArrayGuard
         }
 
         detail::orig_Submit = safetyhook::create_inline(target.address(), detail::Submit);
+        if (!detail::orig_Submit) {
+            logger::warn("SubmitCullResults null array guard: hook creation failed at {:X}, skipping"sv, target.address());
+            return;
+        }
 
         EF_INSTALLED("SubmitCullResultsNullArrayGuard"sv, "installed SubmitCullResults null array guard"sv);
     }
