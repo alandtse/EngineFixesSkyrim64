@@ -1,6 +1,7 @@
 set(sources ${sources}
 	src/clean_cosaves.cpp
 	src/fixes/fixes.cpp
+	src/fixes/detail/foot_ik_cache_lifetime.cpp
 	src/main.cpp
 	src/memory/allocator.cpp
 	src/memory/memory.cpp
