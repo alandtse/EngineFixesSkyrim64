@@ -1,3 +1,16 @@
+## [7.19.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.18.0...v7.19.0) (2026-12-18)
+
+### Features
+
+* guard null array in SubmitCullResults ([#129](https://github.com/alandtse/EngineFixesSkyrim64/issues/129)) ([d901fbc](https://github.com/alandtse/EngineFixesSkyrim64/commit/d901fbc8a2a5774babd46ad4331585df9f057b3a))
+
+
+### New Settings
+
+* `[Fixes] bSubmitCullResultsNullArrayGuard` (default `true`) — guards BSCullingProcess::SubmitCullResults against a null object array passed while a cell change is in flight
+
+The full settings reference, including the release each setting first appeared in, is in [SETTINGS.md](SETTINGS.md).
+
 ## [7.18.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.17.3...v7.18.0) (2026-12-16)
 
 ### Features
