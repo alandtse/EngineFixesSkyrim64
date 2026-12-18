@@ -61,6 +61,7 @@
 #include "navmesh_obstacle_null_guard.h"
 #include "nitimecontroller_no_target.h"
 #include "null_process_crash.h"
+#include "occlusion_null_portal_graph_guard.h"
 #include "packagedata_target_type_mismatch_crash.h"
 #include "perk_fragment_is_running.h"
 #include "precomputed_paths.h"
@@ -266,6 +267,9 @@ namespace Fixes
 
         if (Settings::Fixes::bSubmitCullResultsNullArrayGuard.GetValue())
             SubmitCullResultsNullArrayGuard::Install();
+
+        if (Settings::Fixes::bOcclusionNullPortalGraphGuard.GetValue())
+            OcclusionNullPortalGraphGuard::Install();
 
         if (Settings::Fixes::bAlphaGroupOrderedNodeNullCrash.GetValue())
             AlphaGroupOrderedNodeNullCrash::Install();
