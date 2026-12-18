@@ -6,7 +6,12 @@
   "license": "MIT",
   "dependencies": [
     "rsm-binary-io",
-    "spdlog",
+    {
+      "name": "spdlog",
+      "version>=": "1.16.0",
+      "default-features": false,
+      "features": [ "wchar" ]
+    },
     "xbyak",
     "simpleini",
     "toml11",

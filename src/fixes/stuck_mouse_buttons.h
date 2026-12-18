@@ -36,8 +36,8 @@ namespace Fixes::StuckMouseButtons
                     RE::GFxMouseEvent mouseUp(
                         RE::GFxEvent::EventType::kMouseUp,
                         button,
-                        cursor->cursorPosX,
-                        cursor->cursorPosY,
+                        cursor->GetRuntimeData().cursorPosX,
+                        cursor->GetRuntimeData().cursorPosY,
                         0.0f,
                         0);
 

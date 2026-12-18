@@ -99,7 +99,7 @@ namespace Warnings
         }
 
         if (activeHandleCount > warnCount) {
-            logger::warn(FMT_STRING("your active refr handle count is currently {} which is higher than the warning level of {}"), activeHandleCount, warnCount);
+            logger::warn("your active refr handle count is currently {} which is higher than the warning level of {}", activeHandleCount, warnCount);
             if (warnCount == Settings::Warnings::uRefrMainMenuLimit.GetValue())
                 logger::warn("this is your main menu limit"sv);
             if (warnCount == Settings::Warnings::uRefrLoadedGameLimit.GetValue())
