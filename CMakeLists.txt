@@ -264,6 +264,19 @@ if(BUILD_TESTING)
     target_compile_definitions(vr_shadow_cascade_frustum_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     add_test(NAME VRShadowCascadeFrustum COMMAND vr_shadow_cascade_frustum_test)
     set_tests_properties(VRShadowCascadeFrustum PROPERTIES TIMEOUT 10)
+    add_executable(foot_ik_cache_lifetime_test tests/foot_ik_cache_guard.cpp)
+    target_compile_features(foot_ik_cache_lifetime_test PRIVATE cxx_std_23)
+    target_include_directories(foot_ik_cache_lifetime_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(foot_ik_cache_lifetime_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(foot_ik_cache_lifetime_test PRIVATE _UNICODE)
+    target_compile_options(foot_ik_cache_lifetime_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(foot_ik_cache_lifetime_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME FootIkCacheLifetime COMMAND foot_ik_cache_lifetime_test)
+    set_tests_properties(FootIkCacheLifetime PROPERTIES TIMEOUT 10)
 endif()
 
 # ---- Post build ----
