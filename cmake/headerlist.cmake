@@ -54,6 +54,7 @@ set(headers ${headers}
 	src/fixes/detail/alpha_distance_sort.h
 	src/fixes/detail/alpha_distance_sort_code.h
 	src/fixes/detail/alpha_distance_sort_sites.h
+	src/fixes/occlusion_null_portal_graph_guard.h
 	src/fixes/weapon_block_scaling.h
 	src/memory/allocator.h
 	src/memory/havok_memory_system.h
