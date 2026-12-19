@@ -264,6 +264,19 @@ if(BUILD_TESTING)
     target_compile_definitions(vr_shadow_cascade_frustum_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     add_test(NAME VRShadowCascadeFrustum COMMAND vr_shadow_cascade_frustum_test)
     set_tests_properties(VRShadowCascadeFrustum PROPERTIES TIMEOUT 10)
+    add_executable(occlusion_null_portal_graph_guard_test tests/occlusion_null_graph_guard.cpp)
+    target_compile_features(occlusion_null_portal_graph_guard_test PRIVATE cxx_std_23)
+    target_include_directories(occlusion_null_portal_graph_guard_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(occlusion_null_portal_graph_guard_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(occlusion_null_portal_graph_guard_test PRIVATE _UNICODE)
+    target_compile_options(occlusion_null_portal_graph_guard_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(occlusion_null_portal_graph_guard_test PRIVATE xbyak::xbyak
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME OcclusionNullPortalGraphGuard COMMAND occlusion_null_portal_graph_guard_test)
+    set_tests_properties(OcclusionNullPortalGraphGuard PROPERTIES TIMEOUT 10)
 endif()
 
 # ---- Post build ----
