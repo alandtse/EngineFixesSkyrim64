@@ -55,6 +55,7 @@ bShadowSceneNodeNullPtrCrash = true             # fixes a crash in shadowsceneno
 bSkyUpdateCloudsNullPtrCrash = true             # fixes a crash in Sky::UpdateClouds when the current cloud object is null (e.g. during weather transitions; surfaced by sky/weather shader mods)
 bStuckMouseButtons = true                       # fixes stuck mouse buttons when a new menu opened and the old menu didn't receive MouseUp
 bSubmitCullResultsNullArrayGuard = true         # guards BSCullingProcess::SubmitCullResults against a null object array passed while a cell change is in flight
+bFootIkCacheLifetime = true                     # fixes a use-after-free in the foot IK raycast cache by reserving capacity up front and refusing growth past it
 bOcclusionNullPortalGraphGuard = true           # guards the portal graph occlusion shape test against a null portal graph while a cell change is in flight
 bTextureLoadCrash = true                        # fixes a crash in 1.5.97 when a texture load fails (D6DDDA), this behavior is built-in to 1.6.1170; also logs texture load errors
 bTriShapeReleaseBufferGuard = true              # guards BSGraphics::TriShape::Release against an access violation when the geometry's vertex/index buffer was already freed (seen on some PBR/parallax/SMP meshes)
