@@ -1,3 +1,22 @@
+## [7.20.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.19.0...v7.20.0) (2026-12-19)
+
+### Features
+
+* bound foot IK cache growth ([#128](https://github.com/alandtse/EngineFixesSkyrim64/issues/128)) ([21bf1e3](https://github.com/alandtse/EngineFixesSkyrim64/commit/21bf1e3a1a31745b8c693b90de50cd1ea46af0af))
+* guard null portal graph in occlusion test ([#131](https://github.com/alandtse/EngineFixesSkyrim64/issues/131)) ([0ff01f6](https://github.com/alandtse/EngineFixesSkyrim64/commit/0ff01f6b25b151609457c151546df2ee3467a60c))
+
+### Refactors
+
+* use CommonLib accessors for engine data ([#132](https://github.com/alandtse/EngineFixesSkyrim64/issues/132)) ([e000f3a](https://github.com/alandtse/EngineFixesSkyrim64/commit/e000f3af17e9ebb5ca43e2485609e38c63c57dad))
+
+
+### New Settings
+
+* `[Fixes] bOcclusionNullPortalGraphGuard` (default `true`) — guards the portal graph occlusion shape test against a null portal graph while a cell change is in flight
+* `[Fixes] bFootIkCacheLifetime` (default `true`) — fixes a use-after-free in the foot IK raycast cache by reserving capacity up front and refusing growth past it
+
+The full settings reference, including the release each setting first appeared in, is in [SETTINGS.md](SETTINGS.md).
+
 ## [7.19.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.18.0...v7.19.0) (2026-12-18)
 
 ### Features

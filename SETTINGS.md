@@ -80,7 +80,9 @@ a regression, disable the settings introduced at or after the first broken relea
 | `bSubIndexTriShapeCreateNullCrash` | `true` | 7.6.1 | fixes rare crashes when a mesh/LOD sub-shape is null: an allocation failure under memory pressure, or an out-of-range/freed segment lookup during terrain/water LOD updates |
 | `bSkyUpdateCloudsNullPtrCrash` | `true` | 7.4.0 | fixes a crash in Sky::UpdateClouds when the current cloud object is null (e.g. during weather transitions; surfaced by sky/weather shader mods) |
 | `bStuckMouseButtons` | `true` | 7.1.0 | fixes stuck mouse buttons when a new menu opened and the old menu didn't receive MouseUp |
+| `bOcclusionNullPortalGraphGuard` | `true` | 7.20.0 | guards the portal graph occlusion shape test against a null portal graph while a cell change is in flight |
 | `bSubmitCullResultsNullArrayGuard` | `true` | 7.19.0 | guards BSCullingProcess::SubmitCullResults against a null object array passed while a cell change is in flight |
+| `bFootIkCacheLifetime` | `true` | 7.20.0 | fixes a use-after-free in the foot IK raycast cache by reserving capacity up front and refusing growth past it |
 | `bTextureLoadCrash` | `true` | ≤ 7.0.20 | fixes a crash in 1.5.97 when a texture load fails (D6DDDA), this behavior is built-in to 1.6.1170; also logs texture load errors |
 | `bTriShapeReleaseBufferGuard` | `true` | 7.3.0 | guards BSGraphics::TriShape::Release against an access violation when the geometry's vertex/index buffer was already freed (seen on some PBR/parallax/SMP meshes) |
 | `bTorchLandscape` | `true` | ≤ 7.0.20 | fixes a bug where torches sometimes don't light the landscape |
@@ -155,6 +157,7 @@ a regression, disable the settings introduced at or after the first broken relea
 
 ## Settings by release
 
+- **7.20.0**: `bOcclusionNullPortalGraphGuard`, `bFootIkCacheLifetime`
 - **7.19.0**: `bSubmitCullResultsNullArrayGuard`
 - **7.18.0**: `bVRShadowCascadeFrustum`
 - **7.17.0**: `bRemovedLightSurfaceLists`
