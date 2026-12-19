@@ -34,6 +34,7 @@ set(CommonLibName "CommonLibSSE")
 # Use CommonLibVR for all builds — it supports unified SE/AE/VR detection.
 # Setting this before find_commonlib_path() prevents it from picking up external/CommonLibSSE.
 set(CommonLibPath "${CMAKE_CURRENT_SOURCE_DIR}/extern/CommonLibSSE" CACHE PATH "")
+set(COMMONLIB_TOML ON CACHE BOOL "")
 
 
 # Support multiple plugin targets via environment variable

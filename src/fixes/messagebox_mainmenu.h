@@ -87,10 +87,9 @@ namespace Fixes::MessageBoxMainMenu
             }
 
         private:
-            // Match RE::DebugMessageBox; CommonLib exposes integer parameters, not enums.
             static constexpr std::uint8_t kButtonPressOffset = 0;
-            static constexpr std::int32_t kDebugMessageBoxWarningType = 4;
-            static constexpr std::int32_t kDebugMessageBoxDepth = 10;
+            static constexpr auto         kDebugMessageBoxWarningType = RE::WARNING_TYPES::kScripts;
+            static constexpr auto         kDebugMessageBoxDepth = RE::UI_DEPTH_PRIORITY::kMessage;
 
             TestPopup() = default;
             TestPopup(const TestPopup&) = delete;
