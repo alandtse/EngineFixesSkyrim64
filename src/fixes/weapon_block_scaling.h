@@ -40,12 +40,11 @@ namespace Fixes::WeaponBlockScaling
 
             static RE::TESObjectWEAP* GetWeaponData(RE::Actor* a_actor)
             {
-                const auto proc = a_actor->GetActorRuntimeData().currentProcess;
-                if (!proc || !proc->middleHigh) {
+                const auto middleProc = a_actor->GetMiddleHighProcess();
+                if (!middleProc) {
                     return nullptr;
                 }
 
-                const auto       middleProc = proc->middleHigh;
                 const std::array entries{
                     middleProc->bothHands,
                     middleProc->rightHand,
