@@ -53,7 +53,7 @@ namespace Fixes::MapMenuCloseHandlersNullGuard
         REL::Relocation<std::uintptr_t> resume{ REL::Offset(0x9156bc) };  // loop increment: rol edi,1
 
         static constexpr std::array<std::uint8_t, 6> kExpected{ 0x49, 0x8B, 0x1E, 0x48, 0x8B, 0xD3 };
-        if (!std::equal(kExpected.begin(), kExpected.end(), reinterpret_cast<const std::uint8_t*>(target.address()))) {
+        if (!REL::verify_code(target.address(), kExpected)) {
             logger::warn("skipping MapMenu::CloseHandlers null guard: patch-site signature mismatch"sv);
             return;
         }

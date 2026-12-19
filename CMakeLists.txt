@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 set(NAME "EngineFixes" CACHE STRING "")
-set(VERSION 7.17.3 CACHE STRING "")
+set(VERSION 7.19.0 CACHE STRING "")
 
 # ---- Options ----
 option(COPY_BUILD "Copy the build output to the Skyrim directory." TRUE)
@@ -34,6 +34,7 @@ set(CommonLibName "CommonLibSSE")
 # Use CommonLibVR for all builds — it supports unified SE/AE/VR detection.
 # Setting this before find_commonlib_path() prevents it from picking up external/CommonLibSSE.
 set(CommonLibPath "${CMAKE_CURRENT_SOURCE_DIR}/extern/CommonLibSSE" CACHE PATH "")
+set(COMMONLIB_TOML ON CACHE BOOL "")
 
 
 # Support multiple plugin targets via environment variable
@@ -147,8 +148,6 @@ find_package(Boost CONFIG REQUIRED COMPONENTS regex)
 # ---- Add source files ----
 include(cmake/headerlist.cmake)
 include(cmake/sourcelist.cmake)
-set_source_files_properties(src/fixes/detail/foot_ik_cache_lifetime.cpp
-    PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
 source_group(
     TREE
@@ -240,46 +239,6 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
     find_package(xbyak CONFIG REQUIRED)
-    add_executable(foot_ik_cache_lifetime_test tests/foot_ik_cache_lifetime.cpp
-        src/fixes/detail/foot_ik_cache_lifetime.cpp)
-    target_compile_features(foot_ik_cache_lifetime_test PRIVATE cxx_std_23)
-    target_compile_definitions(foot_ik_cache_lifetime_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-    target_link_libraries(foot_ik_cache_lifetime_test PRIVATE xbyak::xbyak)
-    add_test(NAME FootIkCacheLifetime COMMAND foot_ik_cache_lifetime_test)
-    set_tests_properties(FootIkCacheLifetime PROPERTIES TIMEOUT 30)
-
-    add_executable(foot_ik_cache_install_test tests/foot_ik_cache_install.cpp
-        src/fixes/detail/foot_ik_cache_lifetime.cpp)
-    target_compile_features(foot_ik_cache_install_test PRIVATE cxx_std_23)
-    target_include_directories(foot_ik_cache_install_test PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
-    target_include_directories(foot_ik_cache_install_test SYSTEM PRIVATE
-        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
-    target_compile_definitions(foot_ik_cache_install_test PRIVATE _UNICODE ENABLE_COMMONLIBSSE_TESTING)
-    target_compile_options(foot_ik_cache_install_test PRIVATE
-        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
-    target_link_libraries(foot_ik_cache_install_test PRIVATE
-        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
-    add_test(NAME FootIkCacheInstall COMMAND foot_ik_cache_install_test "${CMAKE_CURRENT_BINARY_DIR}")
-    set_tests_properties(FootIkCacheInstall PROPERTIES TIMEOUT 30)
-
-    set(FOOT_IK_TEST_SNAPSHOT "" CACHE FILEPATH "Local VR 1.4.15 executable for optional native Foot IK tests")
-    if(FOOT_IK_TEST_SNAPSHOT)
-        if(NOT EXISTS "${FOOT_IK_TEST_SNAPSHOT}" OR IS_DIRECTORY "${FOOT_IK_TEST_SNAPSHOT}")
-            message(FATAL_ERROR "FOOT_IK_TEST_SNAPSHOT must name a local executable snapshot")
-        endif()
-        add_executable(foot_ik_cache_snapshot_test tests/foot_ik_cache_snapshot.cpp
-            src/fixes/detail/foot_ik_cache_lifetime.cpp)
-        target_compile_features(foot_ik_cache_snapshot_test PRIVATE cxx_std_23)
-        target_compile_definitions(foot_ik_cache_snapshot_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-        foreach(case baseline fixed capacity reserve_failure total_failure mismatch constructor_mismatch resize_mismatch
-                late_install constructing_install reuse stress bounds overlap trampoline_protection
-                page_protection protect_failure trampoline_flush_failure patch_flush_failure
-                restore_failure fatal_flush fatal_restore)
-            add_test(NAME FootIkSnapshot_${case} COMMAND foot_ik_cache_snapshot_test "${FOOT_IK_TEST_SNAPSHOT}" ${case})
-            set_tests_properties(FootIkSnapshot_${case} PROPERTIES TIMEOUT 30)
-        endforeach()
-    endif()
     add_executable(alpha_distance_sort_test tests/alpha_distance_sort.cpp)
     target_compile_features(alpha_distance_sort_test PRIVATE cxx_std_23)
     target_compile_definitions(alpha_distance_sort_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
@@ -300,6 +259,37 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME ShaderTechniqueGuard COMMAND shader_technique_guard_test)
     set_tests_properties(ShaderTechniqueGuard PROPERTIES TIMEOUT 10)
+    add_executable(vr_shadow_cascade_frustum_test tests/vr_shadow_cascade_frustum.cpp)
+    target_compile_features(vr_shadow_cascade_frustum_test PRIVATE cxx_std_23)
+    target_compile_definitions(vr_shadow_cascade_frustum_test PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    add_test(NAME VRShadowCascadeFrustum COMMAND vr_shadow_cascade_frustum_test)
+    set_tests_properties(VRShadowCascadeFrustum PROPERTIES TIMEOUT 10)
+    add_executable(foot_ik_cache_lifetime_test tests/foot_ik_cache_guard.cpp)
+    target_compile_features(foot_ik_cache_lifetime_test PRIVATE cxx_std_23)
+    target_include_directories(foot_ik_cache_lifetime_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(foot_ik_cache_lifetime_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(foot_ik_cache_lifetime_test PRIVATE _UNICODE)
+    target_compile_options(foot_ik_cache_lifetime_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(foot_ik_cache_lifetime_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME FootIkCacheLifetime COMMAND foot_ik_cache_lifetime_test)
+    set_tests_properties(FootIkCacheLifetime PROPERTIES TIMEOUT 10)
+    add_executable(occlusion_null_portal_graph_guard_test tests/occlusion_null_graph_guard.cpp)
+    target_compile_features(occlusion_null_portal_graph_guard_test PRIVATE cxx_std_23)
+    target_include_directories(occlusion_null_portal_graph_guard_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(occlusion_null_portal_graph_guard_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(occlusion_null_portal_graph_guard_test PRIVATE _UNICODE)
+    target_compile_options(occlusion_null_portal_graph_guard_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(occlusion_null_portal_graph_guard_test PRIVATE xbyak::xbyak
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME OcclusionNullPortalGraphGuard COMMAND occlusion_null_portal_graph_guard_test)
+    set_tests_properties(OcclusionNullPortalGraphGuard PROPERTIES TIMEOUT 10)
 endif()
 
 # ---- Post build ----

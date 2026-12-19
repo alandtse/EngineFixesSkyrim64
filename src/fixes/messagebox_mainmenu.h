@@ -87,10 +87,9 @@ namespace Fixes::MessageBoxMainMenu
             }
 
         private:
-            // Match RE::DebugMessageBox; CommonLib exposes integer parameters, not enums.
             static constexpr std::uint8_t kButtonPressOffset = 0;
-            static constexpr std::int32_t kDebugMessageBoxWarningType = 4;
-            static constexpr std::int32_t kDebugMessageBoxDepth = 10;
+            static constexpr auto         kDebugMessageBoxWarningType = RE::WARNING_TYPES::kScripts;
+            static constexpr auto         kDebugMessageBoxDepth = RE::UI_DEPTH_PRIORITY::kMessage;
 
             TestPopup() = default;
             TestPopup(const TestPopup&) = delete;
@@ -191,12 +190,6 @@ namespace Fixes::MessageBoxMainMenu
                 dq(a_loop);
             }
         };
-
-        template <std::size_t N>
-        bool Matches(std::uintptr_t a_address, const std::array<std::uint8_t, N>& a_bytes)
-        {
-            return std::equal(a_bytes.begin(), a_bytes.end(), reinterpret_cast<const std::uint8_t*>(a_address));
-        }
     }
 
     inline void OnDataLoaded()
@@ -234,9 +227,9 @@ namespace Fixes::MessageBoxMainMenu
         static constexpr std::array<std::uint8_t, 9> kNext{ 0x48, 0x83, 0xC3, 0x08, 0xE9, 0xC6, 0xFE, 0xFF, 0xFF };
         static constexpr std::array<std::uint8_t, 3> kUIRegister{ 0x4C, 0x8B, 0xE1 };
         static constexpr std::array<std::uint8_t, 3> kDisplayCall{ 0xFF, 0x50, 0x30 };
-        if (!detail::Matches(draw.address(), kFrame) || !detail::Matches(draw.address() + 0x28, kUIRegister) ||
-            !detail::Matches(body.address(), kBody) || !detail::Matches(next.address(), kNext) ||
-            !detail::Matches(draw.address() + 0x342, kDisplayCall) ||
+        if (!REL::verify_code(draw.address(), kFrame) || !REL::verify_code(draw.address() + 0x28, kUIRegister) ||
+            !REL::verify_code(body.address(), kBody) || !REL::verify_code(next.address(), kNext) ||
+            !REL::verify_code(draw.address() + 0x342, kDisplayCall) ||
             reinterpret_cast<const std::uintptr_t*>(main.address())[6] != display.address() ||
             reinterpret_cast<const std::uintptr_t*>(message.address())[6] != display.address() ||
             reinterpret_cast<const std::uintptr_t*>(console.address())[6] != display.address() ||

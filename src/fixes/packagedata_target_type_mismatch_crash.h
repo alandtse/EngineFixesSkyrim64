@@ -46,12 +46,6 @@ namespace Fixes::PackageDataTargetTypeMismatchCrash
 
             return orig_Evaluate.call<void*>(a_this, a_context, a_index, a_outTarget);
         }
-
-        template <std::size_t N>
-        inline bool Matches(std::uintptr_t a_address, const std::array<std::uint8_t, N>& a_expected)
-        {
-            return std::memcmp(reinterpret_cast<const void*>(a_address), a_expected.data(), N) == 0;
-        }
     }
 
     inline void Install()
@@ -64,7 +58,7 @@ namespace Fixes::PackageDataTargetTypeMismatchCrash
         const auto getBound = RELOCATION_ID(27467, 28187).address();
 
         const auto& expectedEvaluate = REL::Module::IsAE() ? kEvaluateAE : kEvaluateFlat;
-        if (!detail::Matches(evaluate, expectedEvaluate) || !detail::Matches(getBound, kGetBound)) {
+        if (!REL::verify_code(evaluate, expectedEvaluate) || !REL::verify_code(getBound, kGetBound)) {
             logger::warn("skipping package data target type mismatch guard: function signature mismatch"sv);
             return;
         }

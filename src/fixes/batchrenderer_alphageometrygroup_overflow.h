@@ -72,13 +72,12 @@ namespace Fixes::BatchRendererAlphaGeometryGroupOverflow
             const std::uintptr_t                  noGroupExit = function.address() + a_site.noGroupExitOffset;
 
             const auto* bytes = reinterpret_cast<const std::uint8_t*>(patch);
-            if (!std::equal(std::begin(kExpectedXaddPrefix), std::end(kExpectedXaddPrefix), bytes)) {
+            if (!REL::verify_code(patch, kExpectedXaddPrefix)) {
                 logger::warn("batchrenderer alpha geometry group overflow fix: unexpected bytes at StartGroupingAlphas+{:X}, skipping site"sv, a_site.patchOffset);
                 return 0;
             }
 
-            const auto* resumeBytes = reinterpret_cast<const std::uint8_t*>(resume);
-            if (!std::equal(std::begin(kExpectedResumeInstruction), std::end(kExpectedResumeInstruction), resumeBytes)) {
+            if (!REL::verify_code(resume, kExpectedResumeInstruction)) {
                 logger::warn("batchrenderer alpha geometry group overflow fix: unexpected resume instruction at StartGroupingAlphas+{:X}, skipping site"sv, a_site.resumeOffset);
                 return 0;
             }

@@ -2,27 +2,14 @@
 
 #include "installed_fixes.h"
 
-#include <algorithm>
-
 namespace Fixes::KeyboardPollScancodeOOBCrash
 {
     // Poll trusts dwOfs as an unchecked byte index into the 256-byte prevState/curState
     // arrays; a malformed dwOfs is an out-of-bounds access.
     namespace detail
     {
-        inline bool SignatureMatchesFlat(std::uintptr_t a_addr)
-        {
-            static constexpr std::uint8_t kExpected[] = { 0x44, 0x8B, 0x74, 0xC3, 0x78 };
-            const auto*                   p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(std::begin(kExpected), std::end(kExpected), p);
-        }
-
-        inline bool SignatureMatchesVR(std::uintptr_t a_addr)
-        {
-            static constexpr std::uint8_t kExpected[] = { 0x44, 0x8B, 0xB4, 0xCB, 0x80, 0x00, 0x00, 0x00 };
-            const auto*                   p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(std::begin(kExpected), std::end(kExpected), p);
-        }
+        inline constexpr std::uint8_t kExpectedFlat[] = { 0x44, 0x8B, 0x74, 0xC3, 0x78 };
+        inline constexpr std::uint8_t kExpectedVR[] = { 0x44, 0x8B, 0xB4, 0xCB, 0x80, 0x00, 0x00, 0x00 };
 
         struct DwOfsBoundsPatch final : Xbyak::CodeGenerator
         {
@@ -50,7 +37,8 @@ namespace Fixes::KeyboardPollScancodeOOBCrash
         REL::Relocation<std::uintptr_t> skip{ RELOCATION_ID(67472, 68782), VAR_NUM(0x232, 0x2F0, 0x1D9) };
 
         const bool isVR = REL::Module::IsVR();
-        if (isVR ? !detail::SignatureMatchesVR(patch.address()) : !detail::SignatureMatchesFlat(patch.address())) {
+        if (isVR ? !REL::verify_code(patch.address(), detail::kExpectedVR) :
+                   !REL::verify_code(patch.address(), detail::kExpectedFlat)) {
             logger::warn("keyboard poll scancode out-of-bounds crash fix: unexpected bytes at patch site, skipping"sv);
             return;
         }

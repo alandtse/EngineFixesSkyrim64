@@ -2,7 +2,6 @@
 
 #include "installed_fixes.h"
 
-#include <algorithm>
 #include <optional>
 #include <vector>
 
@@ -150,13 +149,6 @@ namespace Fixes::CullingFreedObjectCrash
                    p[5] == static_cast<std::uint8_t>(a_slot >> 24);
         }
 
-        // A stale convergeOffset could still pass CallMatches, so also validate the displaced block.
-        inline bool PostCallMatches(std::uintptr_t a_postCallAddr, std::span<const std::uint8_t> a_expected)
-        {
-            const auto* p = reinterpret_cast<const std::uint8_t*>(a_postCallAddr);
-            return std::equal(a_expected.begin(), a_expected.end(), p);
-        }
-
         // A separate ObjectLOD render/cull path calls a property-like object at vfunc +0x80.
         inline constexpr std::uint8_t kObjectLODRenderPostVR[] = {
             0x48, 0x85, 0xC0, 0x75, 0x09, 0x80, 0xBB, 0x90, 0x01, 0x00, 0x00,
@@ -170,7 +162,7 @@ namespace Fixes::CullingFreedObjectCrash
 
             REL::Relocation<std::uintptr_t> call{ REL::Offset{ kCallOffset } };
             if (!CallMatches(call.address(), 0x80) ||
-                !PostCallMatches(call.address() + 0x6, kObjectLODRenderPostVR)) {
+                !REL::verify_code(call.address() + 0x6, kObjectLODRenderPostVR)) {
                 logger::warn("ObjectLOD render crash fix: unexpected bytes at {:X}, skipping site"sv,
                     kCallOffset);
                 return 0;
@@ -227,8 +219,7 @@ namespace Fixes::CullingFreedObjectCrash
             static_assert(kPatchOffset + std::size(kExpected) == kFallbackOffset);
 
             REL::Relocation<std::uintptr_t> patch{ REL::Offset{ kPatchOffset } };
-            const auto*                     bytes = reinterpret_cast<const std::uint8_t*>(patch.address());
-            if (!std::equal(std::begin(kExpected), std::end(kExpected), bytes)) {
+            if (!REL::verify_code(patch.address(), kExpected)) {
                 logger::warn("ObjectLOD property crash fix: unexpected bytes at {:X}, skipping site"sv,
                     kPatchOffset);
                 return 0;
@@ -267,7 +258,8 @@ namespace Fixes::CullingFreedObjectCrash
             for (const auto& site : a_sites) {
                 std::uintptr_t callAddr = REL::Relocation<std::uintptr_t>{ REL::Offset{ site.callOffset } }.address();
 
-                if (!CallMatches(callAddr, a_slot) || !PostCallMatches(callAddr + 0x6, site.postCall)) {
+                if (!CallMatches(callAddr, a_slot) ||
+                    !REL::verify_code(callAddr + 0x6, site.postCall.data(), site.postCall.size())) {
                     auto found = LocateSiteBySignature(site, a_slot, a_base, a_end);
                     if (!found) {
                         logger::warn("culling crash fix: unexpected bytes at {:X} and no unique signature match, skipping site"sv,

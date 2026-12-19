@@ -9,12 +9,6 @@ namespace Fixes::ActorValueStorageClearRaceCrash
     // in both ClearBaseValues and its sibling wrapper, plus a defensive SetBaseValue guard.
     namespace detail
     {
-        inline bool BytesMatch(std::uintptr_t a_addr, std::initializer_list<std::uint8_t> a_expected)
-        {
-            const auto* p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            return std::equal(a_expected.begin(), a_expected.end(), p);
-        }
-
         // Runs the key-string reset while the write lock is still held, then unlocks.
         struct ResetBeforeUnlockPatch final : Xbyak::CodeGenerator
         {
@@ -94,8 +88,8 @@ namespace Fixes::ActorValueStorageClearRaceCrash
             std::initializer_list<std::uint8_t> a_expectedSEVR, std::initializer_list<std::uint8_t> a_expectedAE,
             bool a_isAE, const char* a_siteName, SKSE::Trampoline& a_trampoline, PatchFactory&& a_makePatch)
         {
-            const bool matches =
-                a_isAE ? BytesMatch(a_patch.address(), a_expectedAE) : BytesMatch(a_patch.address(), a_expectedSEVR);
+            const bool matches = a_isAE ? REL::verify_code(a_patch.address(), a_expectedAE.begin(), a_expectedAE.size()) :
+                                          REL::verify_code(a_patch.address(), a_expectedSEVR.begin(), a_expectedSEVR.size());
             if (!matches) {
                 logger::warn("actor value storage clear race crash fix: unexpected bytes at {} patch site, skipping"sv,
                     a_siteName);

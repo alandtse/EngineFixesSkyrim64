@@ -25,7 +25,6 @@ set(headers ${headers}
 	src/fixes/facegen_morphdatahead_nullptr_crash.h
 	src/fixes/fixes.h
 	src/fixes/foot_ik_cache_lifetime.h
-	src/fixes/detail/foot_ik_cache_lifetime.h
 	src/fixes/get_keyword_item_count.h
 	src/fixes/gheap_leak_detection_crash.h
 	src/fixes/global_time.h
@@ -56,6 +55,7 @@ set(headers ${headers}
 	src/fixes/detail/alpha_distance_sort.h
 	src/fixes/detail/alpha_distance_sort_code.h
 	src/fixes/detail/alpha_distance_sort_sites.h
+	src/fixes/occlusion_null_portal_graph_guard.h
 	src/fixes/weapon_block_scaling.h
 	src/memory/allocator.h
 	src/memory/havok_memory_system.h

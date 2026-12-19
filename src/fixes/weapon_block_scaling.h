@@ -8,13 +8,8 @@ namespace Fixes::WeaponBlockScaling
     {
         // AE and VR's compiled ApplyDamageReduction both hold the replaced inline
         // block's result in xmm7; SE holds it in xmm8.
-        inline bool SignatureMatches(std::uintptr_t a_addr)
-        {
-            const auto* p = reinterpret_cast<const std::uint8_t*>(a_addr);
-            // ADD RCX,0xc0
-            return p[0] == 0x48 && p[1] == 0x81 && p[2] == 0xC1 && p[3] == 0xC0 && p[4] == 0x00 &&
-                   p[5] == 0x00 && p[6] == 0x00;
-        }
+        // ADD RCX,0xc0
+        inline constexpr std::uint8_t kExpectedPatch[] = { 0x48, 0x81, 0xC1, 0xC0, 0x00, 0x00, 0x00 };
 
         struct Patch final : Xbyak::CodeGenerator
         {
@@ -77,7 +72,7 @@ namespace Fixes::WeaponBlockScaling
         // size), even though it's the same function id and the same source.
         REL::Relocation target{ RELOCATION_ID(42842, 44014), VAR_NUM(0x3B8, 0x3A2, 0x5B9) };
 
-        if (!detail::SignatureMatches(target.address())) {
+        if (!REL::verify_code(target.address(), detail::kExpectedPatch)) {
             logger::warn("weapon block scaling fix: unexpected bytes at patch site, skipping"sv);
             return;
         }
