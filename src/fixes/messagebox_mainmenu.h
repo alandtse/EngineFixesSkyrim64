@@ -41,8 +41,10 @@ namespace Fixes::MessageBoxMainMenu
             const auto flags = a_menu->menuFlags;
             const auto barrier = flags.any(RE::IMenu::Flag::kTopmostRenderedMenu, RE::IMenu::Flag::kCustomRendering) ||
                                  (vtable != consoleVtable && flags.any(RE::IMenu::Flag::kRendersOffscreenTargets));
+            // Other plugins wrap these two menus' Display when they open; the exact vtable already identifies them.
+            const auto knownMenu = vtable == messageVtable || vtable == consoleVtable;
             if ((target != kNoRenderTarget && target != kProjectedTarget) || barrier ||
-                reinterpret_cast<const std::uintptr_t*>(vtable)[6] != baseDisplay)
+                (!knownMenu && reinterpret_cast<const std::uintptr_t*>(vtable)[6] != baseDisplay))
                 return MenuRole::kBlocked;
             return vtable == messageVtable ? MenuRole::kMessageBox :
                    vtable == consoleVtable ? MenuRole::kConsole :
