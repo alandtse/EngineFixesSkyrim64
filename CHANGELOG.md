@@ -1,3 +1,9 @@
+## [7.20.1](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.20.0...v7.20.1) (2026-12-21)
+
+### Bug Fixes
+
+* **vr:** allow hooked Display on main-menu popups ([#134](https://github.com/alandtse/EngineFixesSkyrim64/issues/134)) ([ab64dee](https://github.com/alandtse/EngineFixesSkyrim64/commit/ab64deee6639636c2565c2c4ee1bec4b293e6ac5))
+
 ## [7.20.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.19.0...v7.20.0) (2026-12-19)
 
 ### Features
