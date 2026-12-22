@@ -25,8 +25,13 @@ std::chrono::high_resolution_clock::time_point start;
 void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 {
     switch (a_msg->type) {
+    case SKSE::MessagingInterface::kPostLoad:
+        // every SKSE plugin DLL is mapped by now; let the slot guards accept their vfunc hooks
+        util::LowerLoadedImageFloor();
+        break;
     case SKSE::MessagingInterface::kDataLoaded:
         {
+            util::LowerLoadedImageFloor();
             if (Settings::General::bCleanSKSECoSaves.GetValue())
                 Util::CoSaves::Clean();
             if (Settings::Patches::bSaveAddedSoundCategories.GetValue())

@@ -1,10 +1,13 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <optional>
 #include <span>
+
+#include <Psapi.h>
 
 namespace util
 {
@@ -111,7 +114,35 @@ namespace util
         a_gen.jae(a_invalid);
     }
 
-    // Accepts a slot inside the main module, or inside the high loaded-image range for plugin DLLs; result in r11.
+    // Lowest address a plugin-DLL vfunc may live at. Starts at the Windows ASLR image range; LowerLoadedImageFloor()
+    // drops it to the lowest loaded module once plugins are in, because Wine/Proton maps DLLs lower (~0x6FFF'xxxxxxxx)
+    // and a hook there would otherwise be skipped. The generated guards read it at run time, so a later lowering applies.
+    inline std::atomic<std::uintptr_t> g_loadedImageFloor{ 0x00007ff000000000ULL };
+    static_assert(std::atomic<std::uintptr_t>::is_always_lock_free);
+
+    inline void LowerLoadedImageFloor()
+    {
+        std::array<HMODULE, 2048> modules{};
+        DWORD                     needed = 0;
+        if (!::K32EnumProcessModules(::GetCurrentProcess(), modules.data(), static_cast<DWORD>(sizeof(modules)), &needed)) {
+            logger::warn("loaded image floor: EnumProcessModules failed ({}), keeping {:#x}"sv, ::GetLastError(), g_loadedImageFloor.load());
+            return;
+        }
+        const auto count = std::min<std::size_t>(needed / sizeof(HMODULE), modules.size());
+        auto       floor = g_loadedImageFloor.load();
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto base = reinterpret_cast<std::uintptr_t>(modules[i]);
+            if (base != 0 && base < floor) {
+                floor = base;
+            }
+        }
+        if (floor != g_loadedImageFloor.load()) {
+            g_loadedImageFloor.store(floor);
+            logger::info("loaded image floor lowered to {:#x} ({} modules)"sv, floor, count);
+        }
+    }
+
+    // Accepts a slot inside the main module, or inside the loaded-image range for plugin DLLs; result in r11.
     // The main module is checked explicitly because a preferred-base load (Wine/Proton, ASLR off) sits below that range.
     inline void EmitLoadedSlotGuard(Xbyak::CodeGenerator& a_gen, const Xbyak::Address& a_slotAddr,
         const Xbyak::Label& a_invalid, std::uintptr_t a_moduleBase, std::uintptr_t a_moduleEnd)
@@ -128,7 +159,8 @@ namespace util
         a_gen.cmp(Xbyak::util::r11, Xbyak::util::r10);
         a_gen.jb(valid);
         a_gen.L(highRange);
-        a_gen.mov(Xbyak::util::r10, 0x00007ff000000000ULL);
+        a_gen.mov(Xbyak::util::r10, reinterpret_cast<std::uintptr_t>(std::addressof(g_loadedImageFloor)));
+        a_gen.mov(Xbyak::util::r10, a_gen.qword[Xbyak::util::r10]);
         a_gen.cmp(Xbyak::util::r11, Xbyak::util::r10);
         a_gen.jb(a_invalid);
         a_gen.mov(Xbyak::util::r10, 0x0000800000000000ULL);
