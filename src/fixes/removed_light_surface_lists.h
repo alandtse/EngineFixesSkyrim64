@@ -17,12 +17,7 @@ namespace Fixes::RemovedLightSurfaceLists
 
         inline void ErrorOnce(std::atomic<bool>& a_told, std::string_view a_what) noexcept
         {
-            if (a_told.exchange(true))
-                return;
-            try {
-                logger::error("RemovedLightSurfaceLists: {}"sv, a_what);
-            } catch (...) {
-            }
+            util::LogErrorOnce(a_told, "RemovedLightSurfaceLists"sv, a_what);
         }
 
         // the erase takes the whole array when the count equals its size, whatever the index
