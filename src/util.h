@@ -110,10 +110,10 @@ namespace util
     {
         a_gen.mov(Xbyak::util::r10, a_base);
         a_gen.cmp(a_reg, Xbyak::util::r10);
-        a_gen.jb(a_invalid);
+        a_gen.jb(a_invalid, Xbyak::CodeGenerator::T_NEAR);
         a_gen.mov(Xbyak::util::r10, a_end);
         a_gen.cmp(a_reg, Xbyak::util::r10);
-        a_gen.jae(a_invalid);
+        a_gen.jae(a_invalid, Xbyak::CodeGenerator::T_NEAR);
     }
 
     struct ImageRange
@@ -122,13 +122,10 @@ namespace util
         std::uintptr_t end;
     };
 
-    // Sorted [base, end) of every loaded module, published by RefreshLoadedImages(). Snapshots are never freed:
-    // a guard may still be searching an old one, and there are only a couple of refreshes per session.
+    // Sorted by base. Replaced snapshots are leaked on purpose: a guard on another thread may still be reading one.
     inline std::atomic<const std::vector<ImageRange>*> g_loadedImages{ nullptr };
 
-    // Slow-path test used by the slot guard for a vfunc outside the main module and the high image range
-    // (Wine/Proton maps plugin DLLs around 0x6FFF'xxxxxxxx). Before the first refresh it accepts nothing,
-    // which is the previous behaviour.
+    // Accepts nothing before the first RefreshLoadedImages().
     inline bool IsInLoadedImage(std::uintptr_t a_addr) noexcept
     {
         const auto* images = g_loadedImages.load(std::memory_order_acquire);
@@ -172,11 +169,8 @@ namespace util
         g_loadedImages.store(images.release(), std::memory_order_release);
     }
 
-    // Accepts a slot inside the main module, inside the high image range used for DLLs on Windows, or (slow path)
-    // inside any loaded module; result in r11. The main module is checked explicitly because a preferred-base load
-    // (Wine/Proton, ASLR off) sits below the high range, and Wine/Proton also maps plugin DLLs below it.
-    // Every caller jumps here from a game function body in place of a `call`, so RSP is 16-byte aligned and only
-    // the call's argument registers (plus RAX and R11) need preserving around the helper call.
+    // Loads the slot into r11; jumps to a_invalid unless it is in the main module, the high DLL range or a loaded
+    // module (Wine/Proton maps DLLs below that range). Emit only in place of a `call`: RSP must be 16-byte aligned.
     inline void EmitLoadedSlotGuard(Xbyak::CodeGenerator& a_gen, const Xbyak::Address& a_slotAddr,
         const Xbyak::Label& a_invalid, std::uintptr_t a_moduleBase, std::uintptr_t a_moduleEnd)
     {

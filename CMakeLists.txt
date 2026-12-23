@@ -290,6 +290,19 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME OcclusionNullPortalGraphGuard COMMAND occlusion_null_portal_graph_guard_test)
     set_tests_properties(OcclusionNullPortalGraphGuard PROPERTIES TIMEOUT 10)
+    add_executable(loaded_slot_guard_test tests/loaded_slot_guard.cpp)
+    target_compile_features(loaded_slot_guard_test PRIVATE cxx_std_23)
+    target_include_directories(loaded_slot_guard_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(loaded_slot_guard_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(loaded_slot_guard_test PRIVATE _UNICODE)
+    target_compile_options(loaded_slot_guard_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(loaded_slot_guard_test PRIVATE xbyak::xbyak
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME LoadedSlotGuard COMMAND loaded_slot_guard_test)
+    set_tests_properties(LoadedSlotGuard PROPERTIES TIMEOUT 10)
 endif()
 
 # ---- Post build ----
