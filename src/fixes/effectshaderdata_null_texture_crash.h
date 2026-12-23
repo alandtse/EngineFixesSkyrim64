@@ -25,6 +25,7 @@ namespace Fixes::EffectShaderDataNullTextureCrash
         inline constexpr RuntimeInfo kSE{ 0x130084F, 0x13008AD };
         inline constexpr RuntimeInfo kAE1170{ 0x14EBDAA, 0x14EBE08 };
         inline constexpr RuntimeInfo kAE1799{ 0x15580CA, 0x1558128 };
+        inline constexpr RuntimeInfo kAE17104{ 0x155832A, 0x1558388 };
         inline constexpr RuntimeInfo kVR{ 0x13430DD, 0x134314C };
 
         // Displaced bytes at each site. Site 1 (base texture) and site 2 (palette texture)
@@ -100,6 +101,8 @@ namespace Fixes::EffectShaderDataNullTextureCrash
             detail::InstallForRuntime(detail::kAE1170, false);
         } else if (version == SKSE::RUNTIME_SSE_1_7_99) {
             detail::InstallForRuntime(detail::kAE1799, false);
+        } else if (version == SKSE::RUNTIME_SSE_1_7_104) {
+            detail::InstallForRuntime(detail::kAE17104, false);
         } else if (version == SKSE::RUNTIME_VR_1_4_15) {
             detail::InstallForRuntime(detail::kVR, true);
         }
