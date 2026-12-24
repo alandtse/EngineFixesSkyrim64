@@ -56,18 +56,19 @@ namespace Fixes::EffectShaderDataNullTextureCrash
             }
         };
 
-        inline void InstallSite(std::uintptr_t a_site, const std::uint8_t* a_expected, std::size_t a_len,
+        [[nodiscard]] inline bool InstallSite(std::uintptr_t a_site, const std::uint8_t* a_expected, std::size_t a_len,
             std::uint32_t a_fieldOffset, bool a_vrInterleave, SKSE::Trampoline& a_trampoline)
         {
             if (!REL::verify_code(a_site, a_expected, a_len)) {
                 logger::warn("effect shader data null texture crash fix: unexpected bytes at patch site, skipping"sv);
-                return;
+                return false;
             }
 
             Patch p(a_site + a_len, a_fieldOffset, a_vrInterleave);
             p.ready();
             REL::Relocation<std::uintptr_t> target{ a_site };
             target.write_branch<5>(a_trampoline.allocate(p));
+            return true;
         }
 
         inline void InstallForRuntime(const RuntimeInfo& a_info, bool a_isVR)
@@ -76,19 +77,23 @@ namespace Fixes::EffectShaderDataNullTextureCrash
             const auto base = REL::Module::get().base();
 
             // Site 1: base texture (always executes).
+            bool guardedBase = false;
             if (a_isVR) {
-                InstallSite(base + a_info.baseTextureSite, kVRBaseTextureBytes.data(), kVRBaseTextureBytes.size(),
+                guardedBase = InstallSite(base + a_info.baseTextureSite, kVRBaseTextureBytes.data(), kVRBaseTextureBytes.size(),
                     0x10, true, trampoline);
             } else {
-                InstallSite(base + a_info.baseTextureSite, kBaseTextureBytes.data(), kBaseTextureBytes.size(),
+                guardedBase = InstallSite(base + a_info.baseTextureSite, kBaseTextureBytes.data(), kBaseTextureBytes.size(),
                     0x10, false, trampoline);
             }
 
             // Site 2: palette texture (flag-gated; byte-identical in all runtimes, no interleave).
-            InstallSite(base + a_info.paletteTextureSite, kPaletteTextureBytes.data(), kPaletteTextureBytes.size(),
+            const bool guardedPalette = InstallSite(base + a_info.paletteTextureSite, kPaletteTextureBytes.data(), kPaletteTextureBytes.size(),
                 0x18, false, trampoline);
 
-            EF_INSTALLED("EffectShaderDataNullTextureCrash"sv, "installed effect shader data null texture crash fix"sv);
+            if (guardedBase || guardedPalette) {
+                EF_INSTALLED("EffectShaderDataNullTextureCrash"sv, "installed effect shader data null texture crash fix{}"sv,
+                    guardedBase && guardedPalette ? ""sv : " at one of its two sites"sv);
+            }
         }
     }
 
