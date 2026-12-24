@@ -63,6 +63,7 @@
 #include "nitimecontroller_no_target.h"
 #include "null_process_crash.h"
 #include "occlusion_null_portal_graph_guard.h"
+#include "orphaned_casting_light.h"
 #include "packagedata_target_type_mismatch_crash.h"
 #include "perk_fragment_is_running.h"
 #include "precomputed_paths.h"
@@ -216,6 +217,9 @@ namespace Fixes
 
         if (Settings::Fixes::bNullProcessCrash.GetValue())
             NullProcessCrash::Install();
+
+        if (Settings::Fixes::bOrphanedCastingLight.GetValue())
+            OrphanedCastingLight::Install();
 
         if (Settings::Fixes::bPrecomputedPaths.GetValue())
             PrecomputedPaths::Install();

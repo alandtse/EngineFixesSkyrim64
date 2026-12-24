@@ -7,6 +7,7 @@
 #include "fixes/fixes.h"
 #include "fixes/havok_material_lookup_guard.h"
 #include "fixes/messagebox_mainmenu.h"
+#include "fixes/orphaned_casting_light.h"
 #include "fixes/save_screenshots.h"
 #include "fixes/stuck_mouse_buttons.h"
 #include "fixes/tree_reflections.h"
@@ -59,8 +60,12 @@ void MessageHandler(SKSE::MessagingInterface::Message* a_msg)
 
             break;
         }
+    case SKSE::MessagingInterface::kPreLoadGame:
+        Fixes::OrphanedCastingLight::OnPreLoadGame();
+        break;
     case SKSE::MessagingInterface::kPostLoadGame:
         {
+            Fixes::OrphanedCastingLight::OnPostLoadGame();
             Fixes::HavokMaterialLookupGuard::ReportRecoveries();
             if (Settings::Warnings::bRefHandleLimit.GetValue()) {
                 Warnings::WarnActiveRefrHandleCount(Settings::Warnings::uRefrLoadedGameLimit.GetValue());

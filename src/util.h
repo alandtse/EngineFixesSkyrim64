@@ -7,6 +7,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <string_view>
 #include <vector>
 
 #include <Psapi.h>
@@ -41,6 +42,17 @@ namespace util
     private:
         std::atomic_bool flag_{ false };
     };
+
+    // For a hook's catch block: nothing leaves it, and the log gets one line however often the call fails.
+    inline void LogErrorOnce(std::atomic<bool>& a_told, std::string_view a_fix, std::string_view a_what) noexcept
+    {
+        if (a_told.exchange(true))
+            return;
+        try {
+            logger::error("{}: {}"sv, a_fix, a_what);
+        } catch (...) {
+        }
+    }
 
     // True from 1.7.99 on; AE codegen shifted offsets/ids starting here.
     inline bool IsAE1799()
