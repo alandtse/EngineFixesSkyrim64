@@ -1,3 +1,22 @@
+## [7.21.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.20.1...v7.21.0) (2026-12-24)
+
+### Features
+
+* **vr:** fix loading menu render target race ([#137](https://github.com/alandtse/EngineFixesSkyrim64/issues/137)) ([6101a37](https://github.com/alandtse/EngineFixesSkyrim64/commit/6101a37383b41f6ce9f1e525cb3f471a167f28b5))
+* **vr:** stop sun caster list race on cell load ([#136](https://github.com/alandtse/EngineFixesSkyrim64/issues/136)) ([a41867d](https://github.com/alandtse/EngineFixesSkyrim64/commit/a41867d7df7266c6ee5d6b077e3dc16316b6d92b))
+
+### Bug Fixes
+
+* accept low-mapped plugin vfuncs on Wine ([#135](https://github.com/alandtse/EngineFixesSkyrim64/issues/135)) ([99b963c](https://github.com/alandtse/EngineFixesSkyrim64/commit/99b963c785c2ec59d6de04ec8fbf8950f1aa48ff)), closes [#96](https://github.com/alandtse/EngineFixesSkyrim64/issues/96)
+
+
+### New Settings
+
+* `[Fixes] bVRLoadingMenuClearRace` (default `true`) — (VR-only) fixes a loading menu on a job thread (e.g. console coc) clearing menu render targets while the render thread is drawing
+* `[Fixes] bVRSunCasterListRace` (default `true`) — (VR-only) fixes a race when a cell change (e.g. console coc) clears the sun shadow caster lists while shadow jobs are still filling them
+
+The full settings reference, including the release each setting first appeared in, is in [SETTINGS.md](SETTINGS.md).
+
 ## [7.20.1](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.20.0...v7.20.1) (2026-12-21)
 
 ### Bug Fixes
