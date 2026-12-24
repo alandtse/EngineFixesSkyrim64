@@ -303,6 +303,19 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME LoadedSlotGuard COMMAND loaded_slot_guard_test)
     set_tests_properties(LoadedSlotGuard PROPERTIES TIMEOUT 10)
+    add_executable(removed_light_erase_test tests/removed_light_erase.cpp)
+    target_compile_features(removed_light_erase_test PRIVATE cxx_std_23)
+    target_include_directories(removed_light_erase_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(removed_light_erase_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(removed_light_erase_test PRIVATE _UNICODE)
+    target_compile_options(removed_light_erase_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(removed_light_erase_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME RemovedLightErase COMMAND removed_light_erase_test)
+    set_tests_properties(RemovedLightErase PROPERTIES TIMEOUT 10)
 endif()
 
 # ---- Post build ----
