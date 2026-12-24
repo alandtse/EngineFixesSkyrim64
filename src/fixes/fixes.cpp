@@ -51,6 +51,7 @@
 #include "lighting_shader_landscape_texture_crash.h"
 #include "lighting_shader_null_texture_crash.h"
 #include "lip_sync.h"
+#include "loader_extra_data_deadlock.h"
 #include "loadformdata_stale_form_crash.h"
 #include "lockpicking_menu_init_crash.h"
 #include "mapmenu_closehandlers_null_guard.h"
@@ -201,6 +202,9 @@ namespace Fixes
 
         if (Settings::Fixes::bLipSync.GetValue())
             LipSync::Install();
+
+        if (Settings::Fixes::bLoaderExtraDataDeadlock.GetValue())
+            LoaderExtraDataDeadlock::Install();
 
         if (Settings::Fixes::bMemoryAccessErrors.GetValue())
             MemoryAccessErrors::Install();
