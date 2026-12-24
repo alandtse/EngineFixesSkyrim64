@@ -82,6 +82,7 @@
 #include "torch_landscape.h"
 #include "trishape_release_buffer_guard.h"
 #include "vertical_look_sensitivity.h"
+#include "vr_loading_menu_clear_race.h"
 #include "vr_shadow_cascade_frustum.h"
 #include "vr_sun_caster_list_race.h"
 #include "weapon_block_scaling.h"
@@ -323,6 +324,9 @@ namespace Fixes
 
         if (Settings::Fixes::bShadowSceneCrash.GetValue())
             ShadowSceneCrash::Install();
+
+        if (Settings::Fixes::bVRLoadingMenuClearRace.GetValue())
+            VRLoadingMenuClearRace::Install();
 
         if (Settings::Fixes::bVRShadowCascadeFrustum.GetValue())
             VRShadowCascadeFrustum::Install();
