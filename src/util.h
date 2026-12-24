@@ -3,8 +3,13 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
+#include <iterator>
+#include <memory>
 #include <optional>
 #include <span>
+#include <vector>
+
+#include <Psapi.h>
 
 namespace util
 {
@@ -105,35 +110,121 @@ namespace util
     {
         a_gen.mov(Xbyak::util::r10, a_base);
         a_gen.cmp(a_reg, Xbyak::util::r10);
-        a_gen.jb(a_invalid);
+        a_gen.jb(a_invalid, Xbyak::CodeGenerator::T_NEAR);
         a_gen.mov(Xbyak::util::r10, a_end);
         a_gen.cmp(a_reg, Xbyak::util::r10);
-        a_gen.jae(a_invalid);
+        a_gen.jae(a_invalid, Xbyak::CodeGenerator::T_NEAR);
     }
 
-    // Accepts a slot inside the main module, or inside the high loaded-image range for plugin DLLs; result in r11.
-    // The main module is checked explicitly because a preferred-base load (Wine/Proton, ASLR off) sits below that range.
+    struct ImageRange
+    {
+        std::uintptr_t base;
+        std::uintptr_t end;
+    };
+
+    // Sorted by base. Replaced snapshots are leaked on purpose: a guard on another thread may still be reading one.
+    inline std::atomic<const std::vector<ImageRange>*> g_loadedImages{ nullptr };
+
+    // Accepts nothing before the first RefreshLoadedImages().
+    inline bool IsInLoadedImage(std::uintptr_t a_addr) noexcept
+    {
+        const auto* images = g_loadedImages.load(std::memory_order_acquire);
+        if (!images || images->empty()) {
+            return false;
+        }
+        const auto it = std::upper_bound(images->begin(), images->end(), a_addr,
+            [](std::uintptr_t a_value, const ImageRange& a_range) { return a_value < a_range.base; });
+        return it != images->begin() && a_addr < std::prev(it)->end;
+    }
+
+    inline void RefreshLoadedImages()
+    {
+        const auto           process = ::GetCurrentProcess();
+        std::vector<HMODULE> modules(512);
+        for (;;) {
+            DWORD      needed = 0;
+            const auto bytes = static_cast<DWORD>(modules.size() * sizeof(HMODULE));
+            if (!::K32EnumProcessModules(process, modules.data(), bytes, &needed)) {
+                logger::warn("loaded images: EnumProcessModules failed ({}), keeping previous list"sv, ::GetLastError());
+                return;
+            }
+            if (needed <= bytes) {
+                modules.resize(needed / sizeof(HMODULE));
+                break;
+            }
+            modules.resize(needed / sizeof(HMODULE) + 64);  // modules loaded meanwhile; retry with room to spare
+        }
+
+        auto images = std::make_unique<std::vector<ImageRange>>();
+        images->reserve(modules.size());
+        for (const auto module : modules) {
+            MODULEINFO info{};
+            if (module && ::K32GetModuleInformation(process, module, &info, sizeof(info)) && info.SizeOfImage) {
+                const auto base = reinterpret_cast<std::uintptr_t>(info.lpBaseOfDll);
+                images->push_back({ base, base + info.SizeOfImage });
+            }
+        }
+        std::ranges::sort(*images, {}, &ImageRange::base);
+        logger::info("loaded images: {} module ranges for slot guards"sv, images->size());
+        g_loadedImages.store(images.release(), std::memory_order_release);
+    }
+
+    // Loads the slot into r11; jumps to a_invalid unless it is in the main module, the high DLL range or a loaded
+    // module (Wine/Proton maps DLLs below that range). Emit only in place of a `call`: RSP must be 16-byte aligned.
     inline void EmitLoadedSlotGuard(Xbyak::CodeGenerator& a_gen, const Xbyak::Address& a_slotAddr,
         const Xbyak::Label& a_invalid, std::uintptr_t a_moduleBase, std::uintptr_t a_moduleEnd)
     {
-        Xbyak::Label highRange, valid;
+        using namespace Xbyak::util;
+        Xbyak::Label highRange, slowPath, valid;
 
-        a_gen.mov(Xbyak::util::r11, a_slotAddr);
-        a_gen.test(Xbyak::util::r11, Xbyak::util::r11);
-        a_gen.jz(a_invalid);
-        a_gen.mov(Xbyak::util::r10, a_moduleBase);
-        a_gen.cmp(Xbyak::util::r11, Xbyak::util::r10);
+        a_gen.mov(r11, a_slotAddr);
+        a_gen.test(r11, r11);
+        a_gen.jz(a_invalid, Xbyak::CodeGenerator::T_NEAR);
+        a_gen.mov(r10, a_moduleBase);
+        a_gen.cmp(r11, r10);
         a_gen.jb(highRange);
-        a_gen.mov(Xbyak::util::r10, a_moduleEnd);
-        a_gen.cmp(Xbyak::util::r11, Xbyak::util::r10);
-        a_gen.jb(valid);
+        a_gen.mov(r10, a_moduleEnd);
+        a_gen.cmp(r11, r10);
+        a_gen.jb(valid, Xbyak::CodeGenerator::T_NEAR);
         a_gen.L(highRange);
-        a_gen.mov(Xbyak::util::r10, 0x00007ff000000000ULL);
-        a_gen.cmp(Xbyak::util::r11, Xbyak::util::r10);
-        a_gen.jb(a_invalid);
-        a_gen.mov(Xbyak::util::r10, 0x0000800000000000ULL);
-        a_gen.cmp(Xbyak::util::r11, Xbyak::util::r10);
-        a_gen.jae(a_invalid);
+        a_gen.mov(r10, 0x00007ff000000000ULL);
+        a_gen.cmp(r11, r10);
+        a_gen.jb(slowPath);
+        a_gen.mov(r10, 0x0000800000000000ULL);
+        a_gen.cmp(r11, r10);
+        a_gen.jb(valid, Xbyak::CodeGenerator::T_NEAR);
+        a_gen.jmp(a_invalid, Xbyak::CodeGenerator::T_NEAR);
+
+        a_gen.L(slowPath);
+        a_gen.push(rax);
+        a_gen.push(rcx);
+        a_gen.push(rdx);
+        a_gen.push(r8);
+        a_gen.push(r9);
+        a_gen.push(r11);
+        a_gen.sub(rsp, 0x60);  // 0x20 shadow space + xmm0-3; keeps RSP 16-byte aligned after the six pushes
+        a_gen.movdqu(a_gen.xword[rsp + 0x20], xmm0);
+        a_gen.movdqu(a_gen.xword[rsp + 0x30], xmm1);
+        a_gen.movdqu(a_gen.xword[rsp + 0x40], xmm2);
+        a_gen.movdqu(a_gen.xword[rsp + 0x50], xmm3);
+        a_gen.mov(rcx, r11);
+        a_gen.mov(rax, reinterpret_cast<std::uintptr_t>(&IsInLoadedImage));
+        a_gen.call(rax);
+        a_gen.movzx(r10d, al);
+        a_gen.movdqu(xmm0, a_gen.xword[rsp + 0x20]);
+        a_gen.movdqu(xmm1, a_gen.xword[rsp + 0x30]);
+        a_gen.movdqu(xmm2, a_gen.xword[rsp + 0x40]);
+        a_gen.movdqu(xmm3, a_gen.xword[rsp + 0x50]);
+        a_gen.add(rsp, 0x60);
+        a_gen.pop(r11);
+        a_gen.pop(r9);
+        a_gen.pop(r8);
+        a_gen.pop(rdx);
+        a_gen.pop(rcx);
+        a_gen.pop(rax);
+        a_gen.test(r10d, r10d);
+        a_gen.jz(a_invalid, Xbyak::CodeGenerator::T_NEAR);
+
         a_gen.L(valid);
     }
 }
