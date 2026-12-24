@@ -152,6 +152,8 @@ namespace Fixes::OrphanedCastingLight
                         actor.reset(a_this);
                     if (const auto* tasks = SKSE::GetTaskInterface()) {
                         tasks->AddTask([actor, noted]() {
+                            if (saveLoading.load(std::memory_order_acquire))
+                                return;
                             static std::atomic<bool> toldTask{ false };
                             try {
                                 PutOut(actor, noted);
