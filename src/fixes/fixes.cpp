@@ -48,6 +48,7 @@
 #include "is_player_in_region_parent_cell_check.h"
 #include "joblist_race.h"
 #include "keyboard_poll_scancode_oob_crash.h"
+#include "light_effect_own_art.h"
 #include "lighting_shader_landscape_texture_crash.h"
 #include "lighting_shader_null_texture_crash.h"
 #include "lip_sync.h"
@@ -192,6 +193,9 @@ namespace Fixes
 
         if (Settings::Fixes::bKeyboardPollScancodeOOBCrash.GetValue())
             KeyboardPollScancodeOOBCrash::Install();
+
+        if (Settings::Fixes::bLightEffectOwnArt.GetValue())
+            LightEffectOwnArt::Install();
 
         if (Settings::Fixes::bLightingShaderLandscapeTextureCrash.GetValue())
             LightingShaderLandscapeTextureCrash::Install();
