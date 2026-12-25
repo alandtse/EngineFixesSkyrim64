@@ -303,6 +303,19 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME LoadedSlotGuard COMMAND loaded_slot_guard_test)
     set_tests_properties(LoadedSlotGuard PROPERTIES TIMEOUT 10)
+    add_executable(forgotten_shadow_light_test tests/forgotten_shadow_light.cpp)
+    target_compile_features(forgotten_shadow_light_test PRIVATE cxx_std_23)
+    target_include_directories(forgotten_shadow_light_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(forgotten_shadow_light_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(forgotten_shadow_light_test PRIVATE _UNICODE)
+    target_compile_options(forgotten_shadow_light_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(forgotten_shadow_light_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME ForgottenShadowLight COMMAND forgotten_shadow_light_test)
+    set_tests_properties(ForgottenShadowLight PROPERTIES TIMEOUT 10)
 endif()
 
 # ---- Post build ----
