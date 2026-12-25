@@ -8,8 +8,6 @@
 
 namespace Fixes::LightAddedTwice
 {
-    // Effects ask the scene for their light each update and add it again when it is not there, but one made this frame still waits in
-    // the queue. This way of adding always files a plain light, so a shadow light added again stands in both lists of the scene.
     namespace detail
     {
         inline constexpr std::array<std::uint8_t, 11> kExpectedPrologue{ 0x48, 0x8B, 0xC4, 0x48, 0x83, 0xEC, 0x58, 0xF3, 0x0F, 0x10, 0x0D };
