@@ -16,10 +16,8 @@ Modes (all print to stdout):
                         a setting. Untagged settings are labeled VER (default
                         "unreleased").
   filedesc --current VER
-                        compact plain-text "New settings" line for the Nexus file
-                        description, listing only settings introduced by release VER.
-                        Prints nothing when that release added no settings, so the
-                        file description stays static.
+                        the whole Nexus file description: a fixed intro, plus the
+                        settings introduced by release VER, cut to Nexus's limit.
 """
 
 import argparse
@@ -165,11 +163,19 @@ def mode_full(rows, next_version):
     return "\n".join(lines)
 
 
+NEXUS_DESCRIPTION_MAX_LENGTH = 255
+NEXUS_DESCRIPTION_INTRO = "PDB is included for crash log debugging and can be removed."
+
+
 def mode_filedesc(rows, current):
     keys = [r["key"] for r in rows if r["version"] == current and not r["floor"]]
-    if not keys:
-        return ""
-    return f"New settings in {current}: " + ", ".join(keys) + " (see SETTINGS.md / changelog for details)"
+    for shown in range(len(keys), 0, -1):
+        hidden = len(keys) - shown
+        names = ", ".join(keys[:shown]) + (f" and {hidden} more" if hidden else "")
+        text = f"{NEXUS_DESCRIPTION_INTRO}\nNew settings in {current}: {names} (see changelog)"
+        if len(text) <= NEXUS_DESCRIPTION_MAX_LENGTH:
+            return text
+    return NEXUS_DESCRIPTION_INTRO
 
 
 def main():
