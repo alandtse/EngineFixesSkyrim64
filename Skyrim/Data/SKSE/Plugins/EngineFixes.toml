@@ -33,6 +33,7 @@ bDoublePerkApply = true                         # fixes NPC perks applying twice
 bEquipShoutEventSpam = true                     # fixes a bug where the "equip shout" procedure will send a "shout equipped" event even if the shout fails to equip
 bESLCELLLoadBug = true                          # fixes issues with interior cells created in ESL files
 bFaceGenMorphDataHeadNullPtrCrash = true        # fixes a crash in face morphing, possibly related to decapitations
+bForgottenShadowLight = true                    # fixes shadow lights staying in the scene, lit and casting, after the object or spell they belong to is gone
 bGetGameSettingNotFoundCrash = true             # fixes a crash when the "GetGameSetting" (getgs) console command is given a setting name that doesn't exist
 bGetKeywordItemCount = false                    # fixes the condition function "GetKeywordItemCount", which returns broken results sometimes
 bGHeapLeakDetectionCrash = true                 # fixes a crash where scaleform attempts to report a memory leak but the code doesn't exist in Skyrim's build
