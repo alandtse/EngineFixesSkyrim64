@@ -52,6 +52,7 @@ a regression, disable the settings introduced at or after the first broken relea
 | `bEquipShoutEventSpam` | `true` | ≤ 7.0.20 | fixes a bug where the "equip shout" procedure will send a "shout equipped" event even if the shout fails to equip |
 | `bESLCELLLoadBug` | `true` | ≤ 7.0.20 | fixes issues with interior cells created in ESL files |
 | `bFaceGenMorphDataHeadNullPtrCrash` | `true` | ≤ 7.0.20 | fixes a crash in face morphing, possibly related to decapitations |
+| `bForgottenShadowLight` | `true` | 7.22.0 | fixes shadow lights staying in the scene, lit and casting, after the object or spell they belong to is gone |
 | `bGCArrayCleanupBug` | `true` | 7.7.0 | fixes the Papyrus VM's incremental garbage collector sometimes exiting its array/object cleanup loop after a single entry, forgoing the rest of its time budget and causing progressive script lag/hitches |
 | `bGetGameSettingNotFoundCrash` | `true` | 7.4.0 | fixes a crash when the "GetGameSetting" (getgs) console command is given a setting name that doesn't exist |
 | `bGetKeywordItemCount` | `false` | ≤ 7.0.20 | fixes the condition function "GetKeywordItemCount", which returns broken results sometimes |
@@ -61,14 +62,18 @@ a regression, disable the settings introduced at or after the first broken relea
 | `bIsPlayerInRegionParentCellCheck` | `true` | 7.1.0 | (VR-only) fixes a crash in IsPlayerInRegion caused by missing parent-cell null checks that SE added but VR lacks |
 | `bJobListRace` | `true` | 7.11.0 | fixes a crash or hang when the sleep/wait update and a job thread use the same job list at once |
 | `bKeyboardPollScancodeOOBCrash` | `true` | 7.4.9 | fixes a crash in BSWin32KeyboardDevice::Poll caused by an unbounded array index when DirectInput returns a malformed keyboard scancode |
+| `bLightAddedTwice` | `true` | 7.22.0 | fixes a new light being added to the scene twice in one frame, which lights twice as strongly and leaves a shadow light behind |
+| `bLightEffectOwnArt` | `true` | 7.22.0 | fixes a Light effect's light, such as Candlelight's, hanging on another effect of the same body after a load |
 | `bLightingShaderLandscapeTextureCrash` | `true` | 7.4.9 | (AE-only) fixes a crash in BSLightingShader::SetupMaterial's inlined landscape texture blending caused by binding a null texture pointer without a null check |
 | `bLightingShaderNullTextureCrash` | `true` | 7.4.9 | fixes a crash in BSLightingShader::SetupMaterial caused by binding a null texture pointer without a null check |
 | `bLipSync` | `true` | ≤ 7.0.20 | fixes a bug causing lip sync to desync |
+| `bLoaderExtraDataDeadlock` | `true` | 7.22.0 | fixes a permanent hang when a reference's saved extra data is read back while its body is still loading |
 | `bMemoryAccessErrors` | `true` | ≤ 7.0.20 | fixes miscellaneous errors that are obscured by Skyrim's default allocator |
 | `bMO5STypo` | `true` | ≤ 7.0.20 | fixes a typo preventing the game from loading MO5S entries in ARMA forms |
 | `bMusicOverlap` | `true` | ≤ 7.0.20 | fixes a bug where multiple music tracks are playing at the same time |
 | `bNiControllerNoTarget` | `true` | ≤ 7.0.20 | fixes a crash if a malformed nif with a time controller that has no target is loaded, and logs a warning for the malformed nif |
 | `bNullProcessCrash` | `true` | ≤ 7.0.20 | fixes a couple cases where the game can crash when checking the equipped weapons of an actor without an AI process |
+| `bOrphanedCastingLight` | `true` | 7.22.0 | fixes a casting light left in the scene when its caster's body goes mid-cast |
 | `bPerkFragmentIsRunning` | `true` | ≤ 7.0.20 | fixes a crash if the IsRunning function of a perk fragment is called on a non-actor form |
 | `bPrecomputedPaths` | `true` | ≤ 7.0.20 | fixes a crash when NAVI precomputed paths aren't accurate for your load order and logs a warning |
 | `bRemovedSpellBook` | `true` | ≤ 7.0.20 | fixes a crash where learning a spell from a book that is later removed in another plugin causes a crash in the inventory |
@@ -159,6 +164,7 @@ a regression, disable the settings introduced at or after the first broken relea
 
 ## Settings by release
 
+- **7.22.0**: `bForgottenShadowLight`, `bLightAddedTwice`, `bLightEffectOwnArt`, `bLoaderExtraDataDeadlock`, `bOrphanedCastingLight`
 - **7.21.0**: `bVRLoadingMenuClearRace`, `bVRSunCasterListRace`
 - **7.20.0**: `bOcclusionNullPortalGraphGuard`, `bFootIkCacheLifetime`
 - **7.19.0**: `bSubmitCullResultsNullArrayGuard`

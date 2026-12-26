@@ -1,3 +1,29 @@
+## [7.22.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.21.0...v7.22.0) (2026-12-26)
+
+### Features
+
+* add a queued light to the scene only once ([#143](https://github.com/alandtse/EngineFixesSkyrim64/issues/143)) ([54923f7](https://github.com/alandtse/EngineFixesSkyrim64/commit/54923f7a00c929a97f4a2e543f9d952d9a00ebb6))
+* clear casting lights left without a caster ([#138](https://github.com/alandtse/EngineFixesSkyrim64/issues/138)) ([e82bc9e](https://github.com/alandtse/EngineFixesSkyrim64/commit/e82bc9eccfb2a158661e9657d81d7fb248e0cad5))
+* drop shadow lights nobody holds any more ([#144](https://github.com/alandtse/EngineFixesSkyrim64/issues/144)) ([7343176](https://github.com/alandtse/EngineFixesSkyrim64/commit/73431769d2b5dec02b9712fa15ae676bec2e0d7b))
+* fix the loader extra data deadlock ([#141](https://github.com/alandtse/EngineFixesSkyrim64/issues/141)) ([6810b1f](https://github.com/alandtse/EngineFixesSkyrim64/commit/6810b1fa43eab870bce41ff66ee643a1e5e31e0d))
+* hang a Light effect's light on its own art ([#142](https://github.com/alandtse/EngineFixesSkyrim64/issues/142)) ([164e292](https://github.com/alandtse/EngineFixesSkyrim64/commit/164e292320f598722aa20887c01cf9d2941d8611))
+
+### Bug Fixes
+
+* erase a light when a chained hook throws ([#140](https://github.com/alandtse/EngineFixesSkyrim64/issues/140)) ([a1ab5bf](https://github.com/alandtse/EngineFixesSkyrim64/commit/a1ab5bf60544ced3044900d168e96f2e4a8ebd5f))
+* guard null effect textures on 1.7.104 ([#139](https://github.com/alandtse/EngineFixesSkyrim64/issues/139)) ([8c71d76](https://github.com/alandtse/EngineFixesSkyrim64/commit/8c71d76ad03ba080286f4e7de4cc27c1ed01145c))
+
+
+### New Settings
+
+* `[Fixes] bForgottenShadowLight` (default `true`) — fixes shadow lights staying in the scene, lit and casting, after the object or spell they belong to is gone
+* `[Fixes] bLightAddedTwice` (default `true`) — fixes a new light being added to the scene twice in one frame, which lights twice as strongly and leaves a shadow light behind
+* `[Fixes] bLightEffectOwnArt` (default `true`) — fixes a Light effect's light, such as Candlelight's, hanging on another effect of the same body after a load
+* `[Fixes] bLoaderExtraDataDeadlock` (default `true`) — fixes a permanent hang when a reference's saved extra data is read back while its body is still loading
+* `[Fixes] bOrphanedCastingLight` (default `true`) — fixes a casting light left in the scene when its caster's body goes mid-cast
+
+The full settings reference, including the release each setting first appeared in, is in [SETTINGS.md](SETTINGS.md).
+
 ## [7.21.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.20.1...v7.21.0) (2026-12-24)
 
 ### Features
