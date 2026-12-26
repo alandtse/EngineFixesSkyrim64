@@ -175,7 +175,7 @@ jobs:
           overwrite: true
 
   settings-description:
-    name: Recent Settings Summary
+    name: Nexus File Description
     needs: resolve-version
     runs-on: ubuntu-latest
     permissions:
@@ -191,7 +191,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Generate recent-settings summary
+      - name: Generate file description
         id: gen
         shell: bash
         # env indirection rather than template interpolation into the script:
@@ -226,10 +226,7 @@ jobs:
       mod_version: ${{ needs.resolve-version.outputs.version }}
       mod_filename: Engine Fixes NG
       changelog: ${{ needs.semantic-release.outputs.new_release_notes }}
-      file_description: |
-        PDB is included for crash log debugging and can be removed.
-        Requires Part 2 Engine Fixes NG v.1.26
-        ${{ needs.settings-description.outputs.text }}
+      file_description: ${{ needs.settings-description.outputs.text || 'See changelog.' }}
       previous_file: auto
     secrets:
       UNEX_APIKEY: ${{ secrets.UNEX_APIKEY }}
