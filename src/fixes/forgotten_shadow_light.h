@@ -11,6 +11,7 @@ namespace Fixes::ForgottenShadowLight
     // lights. One whose owner went without a removal the scene could act on stays, lit and casting, until the cell changes.
     namespace detail
     {
+        inline constexpr auto                         kMinVRAddressLibrary = "0.268.0";
         inline constexpr std::array<std::uint8_t, 25> kExpectedPrologue{ 0x48, 0x89, 0x54, 0x24, 0x10, 0x53, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55,
             0x41, 0x56, 0x41, 0x57, 0x48, 0x81, 0xEC, 0x88, 0x00, 0x00, 0x00, 0x48 };
 
@@ -42,8 +43,8 @@ namespace Fixes::ForgottenShadowLight
 
     inline void Install()
     {
-        if (REL::Module::IsVR()) {
-            logger::warn("ForgottenShadowLight: the light pass is not verified on VR, skipped"sv);
+        if (REL::Module::IsVR() && !REL::IDDB::get().IsVRAddressLibraryAtLeastVersion(detail::kMinVRAddressLibrary)) {
+            logger::warn("ForgottenShadowLight: needs VR Address Library {} or later, skipped"sv, detail::kMinVRAddressLibrary);
             return;
         }
 
