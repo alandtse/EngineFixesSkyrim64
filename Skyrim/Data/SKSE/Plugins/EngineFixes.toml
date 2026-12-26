@@ -40,7 +40,9 @@ bGHeapLeakDetectionCrash = true                 # fixes a crash where scaleform 
 bGlobalTime = true                              # fixes game systems that are affected by game time instead of real time, including old slow time camera movement fix
 bInitializeHitDataNullPtrCrash = true           # fixes a crash on melee hit that unequipped the weapon at the same time
 bIsPlayerInRegionParentCellCheck = true         # (VR-only) fixes a crash in IsPlayerInRegion caused by missing parent-cell null checks that SE added but VR lacks
+bLightEffectOwnArt = true                       # fixes a Light effect's light, such as Candlelight's, hanging on another effect of the same body after a load
 bLipSync = true                                 # fixes a bug causing lip sync to desync
+bLoaderExtraDataDeadlock = true                 # fixes a permanent hang when a reference's saved extra data is read back while its body is still loading
 bMemoryAccessErrors = true                      # fixes miscellaneous errors that are obscured by Skyrim's default allocator
 bMO5STypo = true                                # fixes a typo preventing the game from loading MO5S entries in ARMA forms
 bMusicOverlap = true                            # fixes a bug where multiple music tracks are playing at the same time
@@ -76,6 +78,7 @@ bMessageBoxMainMenuTest = false                 # (VR-only) shows one main-menu 
 bLockpickingMenuInitCrash = true                # (VR-only) guards the LockpickingMenu against a null-pointer crash when its lock/pick 3D models aren't loaded yet on the first frame
 bTangentSpaceSignedIndexCrash = true            # fixes the tangent-space builder corrupting memory above 32768 vertices and hanging above 65535 vertices
 bRemovedLightSurfaceLists = true                # fixes a light the scene removed still lighting the floors and walls it touched while something else holds it
+bOrphanedCastingLight = true                    # fixes a casting light left in the scene when its caster's body goes mid-cast
 
 # contains optional game patches
 [Patches]
