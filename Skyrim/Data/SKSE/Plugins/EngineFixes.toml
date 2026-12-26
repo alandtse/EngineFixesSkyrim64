@@ -40,6 +40,7 @@ bGHeapLeakDetectionCrash = true                 # fixes a crash where scaleform 
 bGlobalTime = true                              # fixes game systems that are affected by game time instead of real time, including old slow time camera movement fix
 bInitializeHitDataNullPtrCrash = true           # fixes a crash on melee hit that unequipped the weapon at the same time
 bIsPlayerInRegionParentCellCheck = true         # (VR-only) fixes a crash in IsPlayerInRegion caused by missing parent-cell null checks that SE added but VR lacks
+bLightAddedTwice = true                         # fixes a new light being added to the scene twice in one frame, which lights twice as strongly and leaves a shadow light behind
 bLightEffectOwnArt = true                       # fixes a Light effect's light, such as Candlelight's, hanging on another effect of the same body after a load
 bLipSync = true                                 # fixes a bug causing lip sync to desync
 bLoaderExtraDataDeadlock = true                 # fixes a permanent hang when a reference's saved extra data is read back while its body is still loading
