@@ -40,6 +40,7 @@ bGlobalTime = true                              # fixes game systems that are af
 bInitializeHitDataNullPtrCrash = true           # fixes a crash on melee hit that unequipped the weapon at the same time
 bIsPlayerInRegionParentCellCheck = true         # (VR-only) fixes a crash in IsPlayerInRegion caused by missing parent-cell null checks that SE added but VR lacks
 bLipSync = true                                 # fixes a bug causing lip sync to desync
+bLoaderExtraDataDeadlock = true                 # fixes a permanent hang when a reference's saved extra data is read back while its body is still loading
 bMemoryAccessErrors = true                      # fixes miscellaneous errors that are obscured by Skyrim's default allocator
 bMO5STypo = true                                # fixes a typo preventing the game from loading MO5S entries in ARMA forms
 bMusicOverlap = true                            # fixes a bug where multiple music tracks are playing at the same time

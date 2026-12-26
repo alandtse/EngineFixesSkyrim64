@@ -277,6 +277,19 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME FootIkCacheLifetime COMMAND foot_ik_cache_lifetime_test)
     set_tests_properties(FootIkCacheLifetime PROPERTIES TIMEOUT 10)
+    add_executable(loader_extra_data_deadlock_test tests/loader_extra_data_deadlock.cpp)
+    target_compile_features(loader_extra_data_deadlock_test PRIVATE cxx_std_23)
+    target_include_directories(loader_extra_data_deadlock_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(loader_extra_data_deadlock_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(loader_extra_data_deadlock_test PRIVATE _UNICODE)
+    target_compile_options(loader_extra_data_deadlock_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(loader_extra_data_deadlock_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME LoaderExtraDataDeadlock COMMAND loader_extra_data_deadlock_test)
+    set_tests_properties(LoaderExtraDataDeadlock PROPERTIES TIMEOUT 10)
     add_executable(occlusion_null_portal_graph_guard_test tests/occlusion_null_graph_guard.cpp)
     target_compile_features(occlusion_null_portal_graph_guard_test PRIVATE cxx_std_23)
     target_include_directories(occlusion_null_portal_graph_guard_test PRIVATE
