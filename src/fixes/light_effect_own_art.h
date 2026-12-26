@@ -29,11 +29,6 @@ namespace Fixes::LightEffectOwnArt
 
     inline void Install()
     {
-        if (REL::Module::IsVR()) {
-            logger::warn("LightEffectOwnArt: the visitor's slot is not verified on VR, skipped"sv);
-            return;
-        }
-
         constexpr std::size_t           kVisitSlot = 0x1;
         const auto                      visit = RELOCATION_ID(33610, 34388).address();
         REL::Relocation<std::uintptr_t> vtbl{ RE::AttachLightHitEffectVisitor::VTABLE[0] };
