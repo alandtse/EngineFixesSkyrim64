@@ -11,8 +11,7 @@
 
 namespace Fixes::OrphanedCastingLight
 {
-    // A character whose 3D goes mid-cast leaves its casting light in the scene, and a caster that casts again overwrites the old
-    // light with no call to the scene: nothing is left that would take either out.
+    // A character whose 3D goes mid-cast leaves its casting light in the scene with nothing left that would take it out.
     namespace detail
     {
         // the node is compared, never followed: by the time the task runs another thread may be freeing it
@@ -37,7 +36,7 @@ namespace Fixes::OrphanedCastingLight
                 const RE::BSSpinLockGuard guard(data.lightQueueLock);
                 const auto                is = [&](const auto& a_one) { return a_one.get() == a_light.get(); };
                 const auto                in = [&](const auto& a_list) { return std::ranges::any_of(a_list, is); };
-                // the engine can empty its removal queue alone (106336): an entry left in the add queue would bring the light back
+                // the engine can empty its removal queue alone: an entry left in the add queue would bring the light back
                 for (auto it = std::ranges::find_if(data.lightQueueAdd, is); it != data.lightQueueAdd.end(); it = std::ranges::find_if(data.lightQueueAdd, is))
                     data.lightQueueAdd.erase(it);
                 if (in(data.lightQueueRemove))
@@ -50,8 +49,7 @@ namespace Fixes::OrphanedCastingLight
                 a_scene->RemoveLight(a_light);
         }
 
-        // Any thread. a_light is only compared, since its caster may be letting go of it; the reference is taken in the scene's
-        // own lists under their lock. Null: the scene has no such light.
+        // a_light is only compared: its caster may be freeing it, so the reference is taken from the scene's lists under their lock
         inline RE::NiPointer<RE::BSLight> HeldByScene(const RE::BSLight* a_light)
         {
             RE::NiPointer<RE::BSLight> held;
@@ -71,22 +69,19 @@ namespace Fixes::OrphanedCastingLight
             return held;
         }
 
-        // on another node since the 3D went: it is some other caster's or object's light now
         inline bool HungElsewhere(const NotedLight& a_noted)
         {
             const auto* light = a_noted.light->light.get();
             return light && light->parent && light->parent != a_noted.under;
         }
 
-        // Runs as an SKSE task. The game drains that queue only where no caster is updated: at the end of Main::Update (36564+0xB9C)
-        // and in its Post process job (39092), which starts after Combat and magic (39065) has ended.
+        // must run as an SKSE task: that queue drains only while no caster is being updated
         inline void PutOut(const RE::NiPointer<RE::Character>& a_actor, const Noted& a_noted)
         {
             auto* scene = RE::BSShaderManager::State::GetSingleton().shadowSceneNode[0];
             if (!scene)
                 return;
 
-            // no actor: its 3D went in its own destructor, so only the noted lights are left to look at
             const std::span<RE::ActorMagicCaster* const> casters = a_actor ? std::span<RE::ActorMagicCaster* const>(a_actor->GetActorRuntimeData().magicCasters) : std::span<RE::ActorMagicCaster* const>{};
             std::array<const RE::BSLight*, 4>            takenOff{};
             if (a_actor && !a_actor->Is3DLoaded()) {
@@ -100,7 +95,7 @@ namespace Fixes::OrphanedCastingLight
                 }
             }
 
-            // the light itself, or a new one made for the same NiLight: the removal goes by NiLight and would put the new cast out
+            // also a new light made for the same NiLight: the removal goes by NiLight and would put the new cast out
             const auto held = [&](const RE::BSLight* a_light) {
                 return std::ranges::any_of(casters, [&](const RE::ActorMagicCaster* a_caster) {
                     const auto* own = a_caster ? a_caster->light.get() : nullptr;
@@ -147,7 +142,7 @@ namespace Fixes::OrphanedCastingLight
                     }
                     if (!any)
                         return;
-                    // the destructor calls Set3D(nullptr) at a count of zero (37176+0x2ED): a reference taken then would delete it twice
+                    // an actor being destroyed gets here at a count of zero: a reference taken then would delete it twice
                     RE::NiPointer<RE::Character> actor;
                     if (a_this->QRefCount() != 0)
                         actor.reset(a_this);
