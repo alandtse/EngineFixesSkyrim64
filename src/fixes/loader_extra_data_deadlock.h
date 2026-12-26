@@ -20,6 +20,7 @@ namespace Fixes::LoaderExtraDataDeadlock
         constexpr std::size_t   kTypes = 0xB6;
         constexpr std::uint32_t kWrittenOnce = 0x80000001;
         constexpr std::uint8_t  kCallOpcode = 0xE8;
+        constexpr auto          kMinVRAddressLibrary = "0.326.0";
 
         using Presence = RE::BaseExtraList::PresenceBitfield;
         using Marks = std::span<std::uint8_t, kTypes>;
@@ -181,6 +182,7 @@ namespace Fixes::LoaderExtraDataDeadlock
         };
 
         inline constexpr std::array kLayouts{
+            Layout{ { 1, 4, 15, 0 }, 11956, { 0x7A1, 0x20BE, 0x2295 }, 12233, 12935, { 0x126, 0x1CF }, 73900 },
             Layout{ { 1, 5, 97, 0 }, 11956, { 0x7A1, 0x20DE, 0x22B5 }, 12233, 12935, { 0x126, 0x1CF }, 73900 },
             Layout{ { 1, 6, 1170, 0 }, 12095, { 0x809, 0x25F4, 0x27F2 }, 12358, 13090, { 0xAD, 0x104 }, 75637 },
             Layout{ { 1, 7, 104, 0 }, 12095, { 0x809, 0x2604, 0x2802 }, 12358, 13090, { 0xAD, 0x104 }, 75637 },
@@ -228,6 +230,11 @@ namespace Fixes::LoaderExtraDataDeadlock
         const auto layout = std::ranges::find(detail::kLayouts, version, &detail::Layout::version);
         if (layout == detail::kLayouts.end()) {
             logger::warn("LoaderExtraDataDeadlock: not verified on {}, skipped"sv, version.string("."));
+            return;
+        }
+
+        if (REL::Module::IsVR() && !REL::IDDB::get().IsVRAddressLibraryAtLeastVersion(detail::kMinVRAddressLibrary)) {
+            logger::warn("LoaderExtraDataDeadlock: needs VR Address Library {} or later, skipped"sv, detail::kMinVRAddressLibrary);
             return;
         }
 
