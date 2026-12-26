@@ -24,6 +24,7 @@ namespace Fixes::OrphanedCastingLight
         using Noted = std::array<NotedLight, 4>;
 
         constexpr std::size_t kSet3DSlot = 0x6C;
+        constexpr auto        kMinVRAddressLibrary = "0.326.0";
 
         inline std::atomic<bool> saveLoading{ false };
 
@@ -182,12 +183,12 @@ namespace Fixes::OrphanedCastingLight
             return;
         }
 
-        if (REL::Module::IsVR()) {
-            logger::warn("OrphanedCastingLight: Character's Set3D slot and the caster's light are not verified on VR, skipped"sv);
+        if (REL::Module::IsVR() && !REL::IDDB::get().IsVRAddressLibraryAtLeastVersion(detail::kMinVRAddressLibrary)) {
+            logger::warn("OrphanedCastingLight: needs VR Address Library {} or later, skipped"sv, detail::kMinVRAddressLibrary);
             return;
         }
         const auto version = REL::Module::get().version();
-        if (version != REL::Version{ 1, 5, 97, 0 } && version != REL::Version{ 1, 6, 1170, 0 } && version != REL::Version{ 1, 7, 104, 0 }) {
+        if (version != REL::Version{ 1, 5, 97, 0 } && version != REL::Version{ 1, 4, 15, 0 } && version != REL::Version{ 1, 6, 1170, 0 } && version != REL::Version{ 1, 7, 104, 0 }) {
             logger::warn("OrphanedCastingLight: Character's Set3D slot is not verified on {}, skipped"sv, version.string("."));
             return;
         }
