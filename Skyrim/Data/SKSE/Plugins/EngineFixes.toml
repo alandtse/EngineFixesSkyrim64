@@ -33,6 +33,7 @@ bDoublePerkApply = true                         # fixes NPC perks applying twice
 bEquipShoutEventSpam = true                     # fixes a bug where the "equip shout" procedure will send a "shout equipped" event even if the shout fails to equip
 bESLCELLLoadBug = true                          # fixes issues with interior cells created in ESL files
 bFaceGenMorphDataHeadNullPtrCrash = true        # fixes a crash in face morphing, possibly related to decapitations
+bForgottenShadowLight = true                    # fixes shadow lights staying in the scene, lit and casting, after the object or spell they belong to is gone
 bGetGameSettingNotFoundCrash = true             # fixes a crash when the "GetGameSetting" (getgs) console command is given a setting name that doesn't exist
 bGetKeywordItemCount = false                    # fixes the condition function "GetKeywordItemCount", which returns broken results sometimes
 bGHeapLeakDetectionCrash = true                 # fixes a crash where scaleform attempts to report a memory leak but the code doesn't exist in Skyrim's build
@@ -40,7 +41,9 @@ bGlobalTime = true                              # fixes game systems that are af
 bInitializeHitDataNullPtrCrash = true           # fixes a crash on melee hit that unequipped the weapon at the same time
 bIsPlayerInRegionParentCellCheck = true         # (VR-only) fixes a crash in IsPlayerInRegion caused by missing parent-cell null checks that SE added but VR lacks
 bLightAddedTwice = true                         # fixes a new light being added to the scene twice in one frame, which lights twice as strongly and leaves a shadow light behind
+bLightEffectOwnArt = true                       # fixes a Light effect's light, such as Candlelight's, hanging on another effect of the same body after a load
 bLipSync = true                                 # fixes a bug causing lip sync to desync
+bLoaderExtraDataDeadlock = true                 # fixes a permanent hang when a reference's saved extra data is read back while its body is still loading
 bMemoryAccessErrors = true                      # fixes miscellaneous errors that are obscured by Skyrim's default allocator
 bMO5STypo = true                                # fixes a typo preventing the game from loading MO5S entries in ARMA forms
 bMusicOverlap = true                            # fixes a bug where multiple music tracks are playing at the same time
@@ -76,6 +79,7 @@ bMessageBoxMainMenuTest = false                 # (VR-only) shows one main-menu 
 bLockpickingMenuInitCrash = true                # (VR-only) guards the LockpickingMenu against a null-pointer crash when its lock/pick 3D models aren't loaded yet on the first frame
 bTangentSpaceSignedIndexCrash = true            # fixes the tangent-space builder corrupting memory above 32768 vertices and hanging above 65535 vertices
 bRemovedLightSurfaceLists = true                # fixes a light the scene removed still lighting the floors and walls it touched while something else holds it
+bOrphanedCastingLight = true                    # fixes a casting light left in the scene when its caster's body goes mid-cast
 
 # contains optional game patches
 [Patches]

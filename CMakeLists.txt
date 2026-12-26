@@ -277,6 +277,19 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME FootIkCacheLifetime COMMAND foot_ik_cache_lifetime_test)
     set_tests_properties(FootIkCacheLifetime PROPERTIES TIMEOUT 10)
+    add_executable(loader_extra_data_deadlock_test tests/loader_extra_data_deadlock.cpp)
+    target_compile_features(loader_extra_data_deadlock_test PRIVATE cxx_std_23)
+    target_include_directories(loader_extra_data_deadlock_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(loader_extra_data_deadlock_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(loader_extra_data_deadlock_test PRIVATE _UNICODE)
+    target_compile_options(loader_extra_data_deadlock_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(loader_extra_data_deadlock_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME LoaderExtraDataDeadlock COMMAND loader_extra_data_deadlock_test)
+    set_tests_properties(LoaderExtraDataDeadlock PROPERTIES TIMEOUT 10)
     add_executable(occlusion_null_portal_graph_guard_test tests/occlusion_null_graph_guard.cpp)
     target_compile_features(occlusion_null_portal_graph_guard_test PRIVATE cxx_std_23)
     target_include_directories(occlusion_null_portal_graph_guard_test PRIVATE
@@ -303,6 +316,32 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME LoadedSlotGuard COMMAND loaded_slot_guard_test)
     set_tests_properties(LoadedSlotGuard PROPERTIES TIMEOUT 10)
+    add_executable(removed_light_erase_test tests/removed_light_erase.cpp)
+    target_compile_features(removed_light_erase_test PRIVATE cxx_std_23)
+    target_include_directories(removed_light_erase_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(removed_light_erase_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(removed_light_erase_test PRIVATE _UNICODE)
+    target_compile_options(removed_light_erase_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(removed_light_erase_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME RemovedLightErase COMMAND removed_light_erase_test)
+    set_tests_properties(RemovedLightErase PROPERTIES TIMEOUT 10)
+    add_executable(forgotten_shadow_light_test tests/forgotten_shadow_light.cpp)
+    target_compile_features(forgotten_shadow_light_test PRIVATE cxx_std_23)
+    target_include_directories(forgotten_shadow_light_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(forgotten_shadow_light_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(forgotten_shadow_light_test PRIVATE _UNICODE)
+    target_compile_options(forgotten_shadow_light_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(forgotten_shadow_light_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME ForgottenShadowLight COMMAND forgotten_shadow_light_test)
+    set_tests_properties(ForgottenShadowLight PROPERTIES TIMEOUT 10)
     add_executable(light_added_twice_test tests/light_added_twice.cpp)
     target_compile_features(light_added_twice_test PRIVATE cxx_std_23)
     target_include_directories(light_added_twice_test PRIVATE

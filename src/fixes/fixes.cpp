@@ -38,6 +38,7 @@
 #include "esl_cell_loading_bug.h"
 #include "facegen_morphdatahead_nullptr_crash.h"
 #include "foot_ik_cache_lifetime.h"
+#include "forgotten_shadow_light.h"
 #include "gc_array_cleanup_bug.h"
 #include "get_keyword_item_count.h"
 #include "getgamesetting_not_found_crash.h"
@@ -49,9 +50,11 @@
 #include "joblist_race.h"
 #include "keyboard_poll_scancode_oob_crash.h"
 #include "light_added_twice.h"
+#include "light_effect_own_art.h"
 #include "lighting_shader_landscape_texture_crash.h"
 #include "lighting_shader_null_texture_crash.h"
 #include "lip_sync.h"
+#include "loader_extra_data_deadlock.h"
 #include "loadformdata_stale_form_crash.h"
 #include "lockpicking_menu_init_crash.h"
 #include "mapmenu_closehandlers_null_guard.h"
@@ -64,6 +67,7 @@
 #include "nitimecontroller_no_target.h"
 #include "null_process_crash.h"
 #include "occlusion_null_portal_graph_guard.h"
+#include "orphaned_casting_light.h"
 #include "packagedata_target_type_mismatch_crash.h"
 #include "perk_fragment_is_running.h"
 #include "precomputed_paths.h"
@@ -167,6 +171,9 @@ namespace Fixes
         if (Settings::Fixes::bFaceGenMorphDataHeadNullPtrCrash.GetValue())
             FaceGenMorphDataHeadNullPtrCrash::Install();
 
+        if (Settings::Fixes::bForgottenShadowLight.GetValue())
+            ForgottenShadowLight::Install();
+
         if (Settings::Fixes::bGCArrayCleanupBug.GetValue())
             GCArrayCleanupBug::Install();
 
@@ -197,6 +204,9 @@ namespace Fixes
         if (Settings::Fixes::bLightAddedTwice.GetValue())
             LightAddedTwice::Install();
 
+        if (Settings::Fixes::bLightEffectOwnArt.GetValue())
+            LightEffectOwnArt::Install();
+
         if (Settings::Fixes::bLightingShaderLandscapeTextureCrash.GetValue())
             LightingShaderLandscapeTextureCrash::Install();
 
@@ -205,6 +215,9 @@ namespace Fixes
 
         if (Settings::Fixes::bLipSync.GetValue())
             LipSync::Install();
+
+        if (Settings::Fixes::bLoaderExtraDataDeadlock.GetValue())
+            LoaderExtraDataDeadlock::Install();
 
         if (Settings::Fixes::bMemoryAccessErrors.GetValue())
             MemoryAccessErrors::Install();
@@ -220,6 +233,9 @@ namespace Fixes
 
         if (Settings::Fixes::bNullProcessCrash.GetValue())
             NullProcessCrash::Install();
+
+        if (Settings::Fixes::bOrphanedCastingLight.GetValue())
+            OrphanedCastingLight::Install();
 
         if (Settings::Fixes::bPrecomputedPaths.GetValue())
             PrecomputedPaths::Install();
