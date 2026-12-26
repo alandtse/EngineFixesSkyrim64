@@ -10,6 +10,7 @@ namespace Fixes::LightAddedTwice
 {
     namespace detail
     {
+        inline constexpr auto                         kMinVRAddressLibrary = "0.234.0";
         inline constexpr std::array<std::uint8_t, 11> kExpectedPrologue{ 0x48, 0x8B, 0xC4, 0x48, 0x83, 0xEC, 0x58, 0xF3, 0x0F, 0x10, 0x0D };
 
         inline safetyhook::InlineHook orig_AddLight;
@@ -38,8 +39,8 @@ namespace Fixes::LightAddedTwice
 
     inline void Install()
     {
-        if (REL::Module::IsVR()) {
-            logger::warn("LightAddedTwice: the light queue is not verified on VR, skipped"sv);
+        if (REL::Module::IsVR() && !REL::IDDB::get().IsVRAddressLibraryAtLeastVersion(detail::kMinVRAddressLibrary)) {
+            logger::warn("LightAddedTwice: needs VR Address Library {} or later, skipped"sv, detail::kMinVRAddressLibrary);
             return;
         }
 
