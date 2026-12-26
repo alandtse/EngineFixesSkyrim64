@@ -30,8 +30,11 @@ namespace Fixes::LightAddedTwice
             if (a_light) {
                 auto&                     scene = a_scene->GetRuntimeData();
                 const RE::BSSpinLockGuard guard(scene.lightQueueLock);
-                if (const auto queued = FindQueued(scene.lightQueueAdd, scene.lightQueueRemove, a_light))
+                if (const auto queued = FindQueued(scene.lightQueueAdd, scene.lightQueueRemove, a_light)) {
+                    if (a_dynamic)
+                        queued->dynamic = true;
                     return queued;
+                }
             }
             return orig_AddLight.call<RE::BSLight*>(a_scene, a_light, a_dynamic);
         }
