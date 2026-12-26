@@ -3,6 +3,8 @@
 #include "installed_fixes.h"
 #include "util.h"
 
+#include <algorithm>
+
 namespace Fixes::RemovedLightSurfaceLists
 {
     // The scene erases a light without taking it off the geometry it lit; only the light's destructor or ClearGeometryList does,
@@ -39,6 +41,8 @@ namespace Fixes::RemovedLightSurfaceLists
             return lights;
         }
 
+        inline REL::Relocation<void(Lights*, std::uint32_t, std::uint32_t)> engineErase;
+
         template <std::size_t N>
         struct Erase
         {
@@ -56,11 +60,20 @@ namespace Fixes::RemovedLightSurfaceLists
                     ErrorOnce(toldHold, "the lights of an erase could not be held; they were left on their geometry"sv);
                 }
 
+                const auto  size = a_lights ? a_lights->size() : 0u;
+                const auto* target = a_index < size ? (*a_lights)[a_index].get() : nullptr;
                 try {
                     func(a_lights, a_index, a_count);
                 } catch (...) {
-                    ErrorOnce(toldErase, "the call after ours at a light erase threw; the lights were left as they were"sv);
-                    return;
+                    ErrorOnce(toldErase, "the call after ours at a light erase threw"sv);
+                    // the per-light pass (106335) takes the same index again: a light still in the array keeps it looping for good.
+                    // The hook may have moved it before it threw, so it is erased where it stands now
+                    if (target && a_lights->size() == size) {
+                        const auto found = std::ranges::find(*a_lights, target, [](const auto& a_light) { return a_light.get(); });
+                        const auto at = static_cast<std::uint32_t>(found - a_lights->begin());
+                        if (at < size && a_count <= size - at)
+                            engineErase(a_lights, at, a_count);
+                    }
                 }
 
                 for (const auto& light : erasing) {
@@ -126,6 +139,7 @@ namespace Fixes::RemovedLightSurfaceLists
         }
 
         const auto erase = REL::Relocation<std::uintptr_t>{ RELOCATION_ID(99773, 106419) }.address();
+        detail::engineErase = erase;
 
         const REL::Relocation<std::uintptr_t> drain{ RELOCATION_ID(99699, 106333), REL::VariantOffset(0xEA, 0x134, 0xEA) };
         int                                   hooked = detail::Hook<0>(drain.address(), erase, "the RemoveLight queue drain"sv);
