@@ -16,31 +16,32 @@ namespace
             throw std::runtime_error(a_message);
     }
 
-    void CheckSite()
+    void CheckSite(const detail::Layout& a_layout, std::size_t a_call, std::size_t a_cast, std::size_t a_storeType)
     {
-        constexpr std::uintptr_t  anchorRva = 0xF24510;
-        constexpr std::uintptr_t  castRva = 0xF48510;
-        std::vector<std::uint8_t> bytes(castRva - anchorRva + 1);
+        std::vector<std::uint8_t> bytes(a_cast + 9);
         const auto                anchor = reinterpret_cast<std::uintptr_t>(bytes.data());
         const REL::Segment        text{ anchor, anchor, bytes.size() };
-        const auto                at = [&](std::uintptr_t a_rva) { return anchor + (a_rva - anchorRva); };
-        std::memcpy(bytes.data() + (0xF24C2F - anchorRva), detail::kConversion, sizeof(detail::kConversion));
-        std::memcpy(bytes.data() + (0xF24ABD - anchorRva), detail::kStoreType, sizeof(detail::kStoreType));
+        std::memcpy(bytes.data() + a_call - 8, a_layout.conversion.data(), a_layout.conversion.size());
+        std::memcpy(bytes.data() + a_storeType, a_layout.storeType.data(), a_layout.storeType.size());
+        std::memcpy(bytes.data() + a_cast + 6, "\x48\x8B\x01", 3);
 
-        const auto site = detail::ResolveSite(anchor, text);
-        Check(site && site->call == at(0xF24C37) && site->cast == at(castRva) &&
-                  site->call + detail::kCallSize == at(0xF24C3C) && site->storeType == at(0xF24ABD),
-            "unexpected VR cast, continuation or scalar exit");
-        Check(!detail::ResolveSite(anchor - 1, text), "accepted an out-of-range anchor");
-        Check(!detail::ResolveSite(anchor, { anchor, anchor, bytes.size() - 1 }), "accepted a cast outside the code section");
-        Check(!detail::ResolveSite(anchor, { anchor, anchor, 1 }), "accepted a truncated code section");
+        const auto site = detail::ResolveSite(a_layout, anchor, text);
+        Check(site && site->call == anchor + a_call && site->cast == anchor + a_cast && site->storeType == anchor + a_storeType,
+            "unexpected cast, continuation or scalar exit");
+        Check(!detail::ResolveSite(a_layout, anchor - 1, text), "accepted an out-of-range anchor");
+        Check(!detail::ResolveSite(a_layout, anchor, { anchor, anchor, bytes.size() - 1 }), "accepted a truncated cast");
+        Check(!detail::ResolveSite(a_layout, anchor, { anchor, anchor, 1 }), "accepted a truncated code section");
 
-        for (auto offset : { 0xF24C2F, 0xF24C34, 0xF24C37, 0xF24C38, 0xF24C3C, 0xF24ABD, 0xF24AC1 }) {
-            auto& byte = bytes[offset - anchorRva];
-            byte ^= 1;
-            Check(!detail::ResolveSite(anchor, text), "accepted an altered instruction or branch target");
-            byte ^= 1;
-        }
+        const auto rejectChanges = [&](std::size_t a_offset, std::size_t a_size) {
+            for (std::size_t i = a_offset; i < a_offset + a_size; ++i) {
+                bytes[i] ^= 1;
+                Check(!detail::ResolveSite(a_layout, anchor, text), "accepted an altered instruction or branch target");
+                bytes[i] ^= 1;
+            }
+        };
+        rejectChanges(a_call - 8, a_layout.conversion.size());
+        rejectChanges(a_storeType, a_layout.storeType.size());
+        rejectChanges(a_cast + 6, 3);
     }
 
     struct Object
@@ -55,77 +56,78 @@ namespace
         return a_object->display;
     }
 
-    // Model the two native continuations. Only the managed path consumes the cast result in RAX.
-    struct Exits final : Xbyak::CodeGenerator
+    struct Converter final : Xbyak::CodeGenerator
     {
-        std::size_t storeType;
+        detail::Site site{};
 
-        Exits()
+        explicit Converter(const detail::Layout& a_layout)
         {
+            const bool   vr = a_layout.version == SKSE::RUNTIME_VR_1_4_15;
+            const auto&  output = vr ? rbx : r14;
+            const auto&  type = vr ? edi : ebx;
             Xbyak::Label done;
-            mov(dword[rbx + 8], 0x48);
-            mov(ptr[rbx + 0x10], rax);
+            push(rbx);
+            push(rdi);
+            push(r14);
+            sub(rsp, 0x20);
+            mov(output, rdx);
+            mov(type, 8);
+            site.call = getCurr<std::uintptr_t>();
+            site.cast = reinterpret_cast<std::uintptr_t>(&Cast);
+            db(a_layout.conversion.data() + detail::kCastOffset, detail::kCallSize);
             jmp(done);
-            storeType = getSize();
-            mov(dword[rbx + 8], edi);
+            site.storeType = getCurr<std::uintptr_t>();
+            mov(dword[output + 8], type);
+            xor_(eax, eax);
             L(done);
-            add(rsp, 0x28);
+            add(rsp, 0x20);
+            pop(r14);
             pop(rdi);
             pop(rbx);
             ret();
+            ready();
         }
     };
 
-    struct Entry final : Xbyak::CodeGenerator
+    void CheckConversion(const detail::Layout& a_layout)
     {
-        explicit Entry(const void* a_patch)
-        {
-            push(rbx);
-            push(rdi);
-            sub(rsp, 0x28);
-            mov(rbx, rdx);
-            mov(edi, 8);
-            mov(rax, reinterpret_cast<std::uintptr_t>(a_patch));
-            jmp(rax);
-        }
-    };
+        Converter        converter(a_layout);
+        SKSE::Trampoline trampoline;
+        Check(!detail::WritePatch(a_layout, converter.site, trampoline), "accepted an empty trampoline");
+        trampoline.set_trampoline(converter.getCurr<void*>(), 256);
+        Check(detail::WritePatch(a_layout, converter.site, trampoline), "failed to install the guard");
+        Check(!detail::WritePatch(a_layout, converter.site, trampoline), "overwrote a patched call");
 
-    void CheckConversion()
-    {
-        Exits         exits;
-        const auto    resume = reinterpret_cast<std::uintptr_t>(exits.getCode());
-        detail::Patch patch({ resume - detail::kCallSize, reinterpret_cast<std::uintptr_t>(&Cast), resume + exits.storeType });
-        patch.ready();
-        Entry entry(patch.getCode());
-        struct Output
-        {
-            void*         context{};
-            std::uint32_t type{};
-            void*         payload{};
-        };
-        const auto convert = entry.getCode<void (*)(Object*, Output*)>();
-        int        marker = 0;
-        Output     out{ nullptr, 0x48, &marker };
-        convert(nullptr, &out);
-        Check(out.type == 0 && out.payload == &marker, "a missing handle must bypass both the cast and managed output");
+        const auto   convert = converter.getCode<void* (*)(Object*, RE::GFxValue*)>();
+        RE::GFxValue out(42.0);
+        Check(!convert(nullptr, &out) && out.IsUndefined(), "a missing handle must bypass the cast and yield undefined");
 
         Object wrongType{ nullptr };
-        out.type = 0x48;
-        convert(&wrongType, &out);
-        Check(wrongType.calls == 1 && out.type == 0 && out.payload == &marker, "a failed cast must yield undefined");
+        out.SetNumber(42.0);
+        Check(!convert(&wrongType, &out) && wrongType.calls == 1 && out.IsUndefined(), "a failed cast must yield undefined");
 
         int    display = 0;
         Object valid{ &display };
-        convert(&valid, &out);
-        Check(valid.calls == 1 && out.type == 0x48 && out.payload == &display, "the native path must receive the cast result");
+        out.SetNumber(42.0);
+        Check(convert(&valid, &out) == &display && valid.calls == 1 && out.IsNumber() && out.GetNumber() == 42.0,
+            "the managed continuation must receive the cast result without taking the scalar exit");
     }
 }
 
 int main()
 {
     try {
-        CheckSite();
-        CheckConversion();
+        constexpr auto* vr = detail::LayoutFor(SKSE::RUNTIME_VR_1_4_15);
+        constexpr auto* ae = detail::LayoutFor(SKSE::RUNTIME_SSE_1_6_1170);
+        static_assert(vr && vr->anchor.id() == 80178 && ae && ae->anchor.id() == 82214);
+        static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_5_97));
+        static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_6_1170_GOG));
+        static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_7_99));
+        static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_7_104));
+        CheckSite(*vr, 0x727, 0x24000, 0x5AD);
+        CheckSite(*ae, 0x266, 0x29CA0, 0xA5);
+        CheckConversion(*vr);
+        CheckConversion(*ae);
     } catch (const std::exception& e) {
         std::cerr << "FAIL: " << e.what() << '\n';
         return 1;

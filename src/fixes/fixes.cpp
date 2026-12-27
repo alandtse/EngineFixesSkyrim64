@@ -253,6 +253,9 @@ namespace Fixes
         if (Settings::Fixes::bSavedHavokDataLoadInit.GetValue())
             SavedHavokDataLoadInit::Install();
 
+        if (Settings::Fixes::bScaleformDisplayObjectNullGuard.GetValue())
+            ScaleformDisplayObjectNullGuard::Install();
+
         if (Settings::Fixes::bShadowSceneNodeNullPtrCrash.GetValue())
             ShadowSceneNodeNullPtrCrash::Install();
 
@@ -360,9 +363,6 @@ namespace Fixes
 
         if (Settings::Fixes::bMapMenuCloseHandlersNullGuard.GetValue())
             MapMenuCloseHandlersNullGuard::Install();
-
-        if (Settings::Fixes::bScaleformDisplayObjectNullGuard.GetValue())
-            ScaleformDisplayObjectNullGuard::Install();
 
         if (Settings::Fixes::bLoadFormDataStaleFormCrash.GetValue())
             LoadFormDataStaleFormCrash::Install();
