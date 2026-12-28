@@ -6,8 +6,11 @@ namespace Patches::TreeLodReferenceCaching
 {
     namespace detail
     {
-        typedef uint16_t (*Float2Half_)(float f);
-        inline REL::Relocation<Float2Half_> Float2Half{ RELOCATION_ID(74491, 76217) };
+        inline std::uint16_t Float2Half(float a_value)
+        {
+            static REL::Relocation<std::uint16_t (*)(float)> func{ RELOCATION_ID(74491, 76217) };
+            return func(a_value);
+        }
 
         using HashMap = tbb::concurrent_hash_map<std::uint32_t, RE::TESObjectREFR*>;
 
