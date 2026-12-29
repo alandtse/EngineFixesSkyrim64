@@ -78,6 +78,7 @@
 #include "shadow_light_cross_thread_free.h"
 #include "shadow_scene_crash.h"
 #include "shadowscenenode_nullptr_crash.h"
+#include "skin_tint_flag_without_color.h"
 #include "sky_update_clouds_nullptr_crash.h"
 #include "stuck_mouse_buttons.h"
 #include "subindextrishape_create_null_crash.h"
@@ -254,6 +255,9 @@ namespace Fixes
 
         if (Settings::Fixes::bShadowSceneNodeNullPtrCrash.GetValue())
             ShadowSceneNodeNullPtrCrash::Install();
+
+        if (Settings::Fixes::bSkinTintFlagWithoutColor.GetValue())
+            SkinTintFlagWithoutColor::Install();
 
         if (Settings::Fixes::bSkyUpdateCloudsNullPtrCrash.GetValue())
             SkyUpdateCloudsNullPtrCrash::Install();
