@@ -13,21 +13,31 @@ namespace Fixes::ScaleformDisplayObjectNullGuard
 {
     namespace detail
     {
-        constexpr auto                kMinVRAddressLibrary = "0.276.0";
+        constexpr auto                kMinVRAddressLibrary = "0.329.0";
         constexpr std::size_t         kCastOffset = 8;
         constexpr std::size_t         kCallSize = 5;
         constexpr std::size_t         kDereferenceOffset = 6;
         inline constexpr std::uint8_t kDereference[] = { 0x48, 0x8B, 0x01 };
 
+        inline constexpr std::uint8_t kConversionSE[] = {
+            0xE8, 0xEC, 0xD3, 0x01, 0x00, 0x48, 0x8B, 0xC8,
+            0xE8, 0x24, 0x37, 0x02, 0x00, 0xC7, 0x43, 0x08, 0x48, 0x00, 0x00, 0x00,
+            0x4C, 0x8B, 0x80, 0xD0, 0x00, 0x00, 0x00
+        };
         inline constexpr std::uint8_t kConversionVR[] = {
             0xE8, 0x9C, 0xD5, 0x01, 0x00, 0x48, 0x8B, 0xC8,
             0xE8, 0xD4, 0x38, 0x02, 0x00, 0xC7, 0x43, 0x08, 0x48, 0x00, 0x00, 0x00,
             0x4C, 0x8B, 0x80, 0xD0, 0x00, 0x00, 0x00
         };
-        inline constexpr std::uint8_t kStoreTypeVR[] = { 0x89, 0x7B, 0x08, 0xE9, 0xAC, 0x01, 0x00, 0x00 };
-        inline constexpr std::uint8_t kConversionAE[] = {
+        inline constexpr std::uint8_t kStoreTypeSEVR[] = { 0x89, 0x7B, 0x08, 0xE9, 0xAC, 0x01, 0x00, 0x00 };
+        inline constexpr std::uint8_t kConversionAE1170[] = {
             0xE8, 0xFD, 0x38, 0x02, 0x00, 0x48, 0x8B, 0xC8,
             0xE8, 0x35, 0x9A, 0x02, 0x00, 0x41, 0xC7, 0x46, 0x08, 0x48, 0x00, 0x00, 0x00,
+            0x4C, 0x8B, 0x80, 0xD0, 0x00, 0x00, 0x00
+        };
+        inline constexpr std::uint8_t kConversionAE17104[] = {
+            0xE8, 0x8D, 0xAC, 0x01, 0x00, 0x48, 0x8B, 0xC8,
+            0xE8, 0xC5, 0x0D, 0x02, 0x00, 0x41, 0xC7, 0x46, 0x08, 0x48, 0x00, 0x00, 0x00,
             0x4C, 0x8B, 0x80, 0xD0, 0x00, 0x00, 0x00
         };
         inline constexpr std::uint8_t kStoreTypeAE[] = { 0x41, 0x89, 0x5E, 0x08, 0xE9, 0xF3, 0x01, 0x00, 0x00 };
@@ -35,19 +45,20 @@ namespace Fixes::ScaleformDisplayObjectNullGuard
         struct Layout
         {
             REL::Version                  version;
-            REL::ID                       anchor;
             std::size_t                   conversionOffset;
             std::size_t                   storeTypeOffset;
             std::span<const std::uint8_t> conversion;
             std::span<const std::uint8_t> storeType;
 
             constexpr bool IsVR() const { return version == SKSE::RUNTIME_VR_1_4_15; }
+            constexpr bool TypeInEDI() const { return IsVR() || version == SKSE::RUNTIME_SSE_1_5_97; }
         };
 
         inline constexpr Layout kLayouts[] = {
-            // The converter has no released VR ID. GRefCountNTSImpl::Release precedes it.
-            { SKSE::RUNTIME_VR_1_4_15, REL::ID(80178), 0x71F, 0x5AD, kConversionVR, kStoreTypeVR },
-            { SKSE::RUNTIME_SSE_1_6_1170, REL::ID(82214), 0x25E, 0xA5, kConversionAE, kStoreTypeAE }
+            { SKSE::RUNTIME_SSE_1_5_97, 0x22F, 0xBD, kConversionSE, kStoreTypeSEVR },
+            { SKSE::RUNTIME_VR_1_4_15, 0x22F, 0xBD, kConversionVR, kStoreTypeSEVR },
+            { SKSE::RUNTIME_SSE_1_6_1170, 0x25E, 0xA5, kConversionAE1170, kStoreTypeAE },
+            { SKSE::RUNTIME_SSE_1_7_104, 0x25E, 0xA5, kConversionAE17104, kStoreTypeAE }
         };
 
         constexpr const Layout* LayoutFor(REL::Version a_version)
@@ -88,7 +99,7 @@ namespace Fixes::ScaleformDisplayObjectNullGuard
 
         struct Patch final : Xbyak::CodeGenerator
         {
-            Patch(const Site& a_site, bool a_vr)
+            Patch(const Site& a_site, bool a_typeInEDI)
             {
                 Xbyak::Label missing;
                 test(rcx, rcx);
@@ -103,7 +114,7 @@ namespace Fixes::ScaleformDisplayObjectNullGuard
                 // The old value is already released. The scalar exit stores undefined without acquiring a reference.
                 L(missing);
                 static_assert(static_cast<std::uint32_t>(RE::GFxValue::ValueType::kUndefined) == 0);
-                const auto& type = a_vr ? edi : ebx;
+                const auto& type = a_typeInEDI ? edi : ebx;
                 xor_(type, type);
                 jmp(ptr[rip]);
                 dq(a_site.storeType);
@@ -112,7 +123,7 @@ namespace Fixes::ScaleformDisplayObjectNullGuard
 
         inline bool WritePatch(const Layout& a_layout, const Site& a_site, SKSE::Trampoline& a_trampoline)
         {
-            Patch patch(a_site, a_layout.IsVR());
+            Patch patch(a_site, a_layout.TypeInEDI());
             patch.ready();
             if (a_trampoline.free_size() < patch.getSize())
                 return false;
@@ -143,7 +154,7 @@ namespace Fixes::ScaleformDisplayObjectNullGuard
             return;
         }
 
-        const auto site = detail::ResolveSite(*layout, layout->anchor.address(), module.segment(REL::Segment::textx));
+        const auto site = detail::ResolveSite(*layout, REL::RelocationID(80193, 82214).address(), module.segment(REL::Segment::textx));
         if (!site) {
             logger::warn("ScaleformDisplayObjectNullGuard: unexpected display object conversion, skipped"sv);
             return;

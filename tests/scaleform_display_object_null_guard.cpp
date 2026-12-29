@@ -62,9 +62,9 @@ namespace
 
         explicit Converter(const detail::Layout& a_layout)
         {
-            const bool   vr = a_layout.version == SKSE::RUNTIME_VR_1_4_15;
-            const auto&  output = vr ? rbx : r14;
-            const auto&  type = vr ? edi : ebx;
+            const bool   typeInEDI = a_layout.TypeInEDI();
+            const auto&  output = typeInEDI ? rbx : r14;
+            const auto&  type = typeInEDI ? edi : ebx;
             Xbyak::Label done;
             push(rbx);
             push(rdi);
@@ -117,17 +117,21 @@ namespace
 int main()
 {
     try {
+        constexpr auto* se = detail::LayoutFor(SKSE::RUNTIME_SSE_1_5_97);
         constexpr auto* vr = detail::LayoutFor(SKSE::RUNTIME_VR_1_4_15);
-        constexpr auto* ae = detail::LayoutFor(SKSE::RUNTIME_SSE_1_6_1170);
-        static_assert(vr && vr->anchor.id() == 80178 && ae && ae->anchor.id() == 82214);
-        static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_5_97));
+        constexpr auto* ae1170 = detail::LayoutFor(SKSE::RUNTIME_SSE_1_6_1170);
+        constexpr auto* ae17104 = detail::LayoutFor(SKSE::RUNTIME_SSE_1_7_104);
+        static_assert(se && vr && ae1170 && ae17104);
         static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_6_1170_GOG));
         static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_7_99));
-        static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_7_104));
-        CheckSite(*vr, 0x727, 0x24000, 0x5AD);
-        CheckSite(*ae, 0x266, 0x29CA0, 0xA5);
+        CheckSite(*se, 0x237, 0x23960, 0xBD);
+        CheckSite(*vr, 0x237, 0x23B10, 0xBD);
+        CheckSite(*ae1170, 0x266, 0x29CA0, 0xA5);
+        CheckSite(*ae17104, 0x266, 0x21030, 0xA5);
+        CheckConversion(*se);
         CheckConversion(*vr);
-        CheckConversion(*ae);
+        CheckConversion(*ae1170);
+        CheckConversion(*ae17104);
     } catch (const std::exception& e) {
         std::cerr << "FAIL: " << e.what() << '\n';
         return 1;
