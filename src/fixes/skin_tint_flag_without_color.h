@@ -38,6 +38,11 @@ namespace Fixes::SkinTintFlagWithoutColor
         }
 
         detail::orig_ApplySlotTextureSetToGeometry = safetyhook::create_inline(target.address(), detail::ApplySlotTextureSetToGeometry);
+        if (!detail::orig_ApplySlotTextureSetToGeometry) {
+            logger::warn("skin tint flag without color fix: failed to hook {:X}, skipping"sv, target.address());
+            return;
+        }
+
         EF_INSTALLED("SkinTintFlagWithoutColor"sv, "installed skin tint flag without color fix"sv);
     }
 }
