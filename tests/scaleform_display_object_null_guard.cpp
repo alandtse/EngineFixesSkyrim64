@@ -122,6 +122,7 @@ int main()
         constexpr auto* ae1170 = detail::LayoutFor(SKSE::RUNTIME_SSE_1_6_1170);
         constexpr auto* ae17104 = detail::LayoutFor(SKSE::RUNTIME_SSE_1_7_104);
         static_assert(se && vr && ae1170 && ae17104);
+        static_assert(se->TypeInEDI() && vr->TypeInEDI() && !ae1170->TypeInEDI() && !ae17104->TypeInEDI());
         static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_6_1170_GOG));
         static_assert(!detail::LayoutFor(SKSE::RUNTIME_SSE_1_7_99));
         CheckSite(*se, 0x237, 0x23960, 0xBD);
