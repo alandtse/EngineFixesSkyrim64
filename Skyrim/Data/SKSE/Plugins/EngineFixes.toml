@@ -79,7 +79,7 @@ bMessageBoxMainMenuTest = false                 # (VR-only) shows one main-menu 
 bLockpickingMenuInitCrash = true                # (VR-only) guards the LockpickingMenu against a null-pointer crash when its lock/pick 3D models aren't loaded yet on the first frame
 bTangentSpaceSignedIndexCrash = true            # fixes the tangent-space builder corrupting memory above 32768 vertices and hanging above 65535 vertices
 bRemovedLightSurfaceLists = true                # fixes a light the scene removed still lighting the floors and walls it touched while something else holds it
-bNavMeshObstacleStaleRef = true                 # fixes a crash when the navmesh obstacle update reaches a reference that was freed while waiting
+bNavMeshObstacleStaleRef = true                 # fixes a crash when a queued navmesh obstacle or door reference is no longer valid
 bOrphanedCastingLight = true                    # fixes a casting light left in the scene when its caster's body goes mid-cast
 
 # contains optional game patches

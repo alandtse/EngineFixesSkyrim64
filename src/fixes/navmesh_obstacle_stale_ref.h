@@ -3,73 +3,69 @@
 #include "installed_fixes.h"
 
 #include <array>
+#include <atomic>
 #include <cstdint>
-#include <span>
+#include <string_view>
 
 namespace Fixes::NavMeshObstacleStaleRef
 {
-    // AddObstaclesForPendingRefs keeps raw reference pointers without holding them, so one can be freed while pending
-    // and the call through its vtable crashes.
+    // The obstacle manager queues raw reference pointers without holding them, so an entry can outlive its reference
+    // and the next call through its vtable crashes.
     namespace detail
     {
         inline constexpr auto kMinVRAddressLibrary = "0.311.0";
 
-        struct Site
+        inline constexpr std::array<std::uint8_t, 12> kPendingPrologueSE{ 0x40, 0x55, 0x53, 0x56, 0x57, 0x41, 0x54, 0x41, 0x56, 0x41, 0x57, 0x48 };
+        inline constexpr std::array<std::uint8_t, 14> kPendingPrologueAE{ 0x40, 0x53, 0x55, 0x56, 0x57, 0x41, 0x56, 0x48, 0x81, 0xEC, 0x10, 0x01, 0x00, 0x00 };
+        inline constexpr std::array<std::uint8_t, 13> kDoorPrologue{ 0x48, 0x89, 0x4C, 0x24, 0x08, 0x55, 0x53, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55 };
+
+        inline constexpr std::uint32_t kMaxLoggedDrops = 32;
+
+        inline bool IsQueuedReferenceLive(RE::TESObjectREFR* a_ref, std::string_view a_queue)
         {
-            std::ptrdiff_t               load;     // from the function start
-            std::ptrdiff_t               discard;  // the game's own removal of the current entry
-            std::array<std::uint8_t, 13> loadCode;
-            std::size_t                  loadSize;
-            std::array<std::uint8_t, 4>  discardCode;
-            std::int32_t                 taskSlot;  // stack slot the discard path releases
-        };
-
-        // SE 1.5.97 and VR 1.4.15: mov r15, [rbx]; xor edi, edi; mov [rsp+28h], rdi
-        inline constexpr Site kSiteSE{ 0x50, 0xC2, { 0x4C, 0x8B, 0x3B, 0x33, 0xFF, 0x48, 0x89, 0x7C, 0x24, 0x28 }, 10,
-            { 0x48, 0x89, 0x5D, 0x68 }, 0x28 };
-
-        // AE: mov r14, [rbx]; xor edi, edi; mov [rsp+150h], rdi
-        inline constexpr Site kSiteAE{ 0x44, 0xC7, { 0x4C, 0x8B, 0x33, 0x33, 0xFF, 0x48, 0x89, 0xBC, 0x24, 0x50, 0x01, 0x00, 0x00 }, 13,
-            { 0x48, 0x8B, 0x55, 0x40 }, 0x150 };
-
-        inline constexpr std::size_t kPatchSize = 5;
-
-        inline bool IsLiveReference(const RE::TESObjectREFR* a_ref)
-        {
-            const auto formID = a_ref->GetFormID();
-            if (RE::TESForm::LookupByID(formID) == a_ref)
+            const auto formID = a_ref ? a_ref->GetFormID() : 0;
+            auto*      form = a_ref ? RE::TESForm::LookupByID(formID) : nullptr;
+            if (form && form == a_ref && form->AsReference())
                 return true;
 
-            logger::warn("navmesh obstacle stale reference: dropped pending entry {:X} (form {:08X})"sv,
-                reinterpret_cast<std::uintptr_t>(a_ref), formID);
+            static std::atomic_uint32_t logged{ 0 };
+            if (logged.fetch_add(1) < kMaxLoggedDrops) {
+                logger::warn("navmesh obstacle stale reference: dropped {} entry {:X} (form {:08X}, vtable {:X}, form type at that ID {})"sv,
+                    a_queue,
+                    reinterpret_cast<std::uintptr_t>(a_ref),
+                    formID,
+                    a_ref ? *reinterpret_cast<const std::uintptr_t*>(a_ref) : 0,
+                    form ? static_cast<std::int32_t>(form->GetFormType()) : -1);
+            }
             return false;
         }
 
-        struct Patch final : Xbyak::CodeGenerator
+        // Both callers of the hooked functions hold the manager's write lock.
+        inline void Prune(RE::BSTArray<RE::TESObjectREFR*>& a_refs, std::string_view a_queue)
         {
-            Patch(bool a_ae, const Site& a_site, std::uintptr_t a_resume, std::uintptr_t a_discard)
-            {
-                Xbyak::Label stale;
-                const auto&  ref = a_ae ? r14 : r15;
-
-                mov(ref, ptr[rbx]);
-                xor_(edi, edi);
-                mov(rcx, ref);
-                sub(rsp, 0x20);
-                mov(rax, reinterpret_cast<std::uintptr_t>(&IsLiveReference));
-                call(rax);
-                add(rsp, 0x20);
-                test(al, al);
-                jz(stale);
-                jmp(ptr[rip]);
-                dq(a_resume);
-
-                L(stale);
-                mov(qword[rsp + a_site.taskSlot], rdi);  // no task was taken for this entry
-                jmp(ptr[rip]);
-                dq(a_discard);
+            for (auto it = a_refs.begin(); it != a_refs.end();) {
+                if (IsQueuedReferenceLive(*it, a_queue))
+                    ++it;
+                else
+                    it = a_refs.erase(it);
             }
-        };
+        }
+
+        inline SafetyHookInline orig_AddObstaclesForPendingRefs;
+        inline SafetyHookInline orig_ProcessDoorCloseRequests;
+
+        // unsafe_call: call() would hold the hook's mutex across the engine function.
+        inline void AddObstaclesForPendingRefs(RE::NavMeshObstacleManager* a_this)
+        {
+            Prune(a_this->pendingRefs, "pending"sv);
+            orig_AddObstaclesForPendingRefs.unsafe_call<void>(a_this);
+        }
+
+        inline void ProcessDoorCloseRequests(RE::NavMeshObstacleManager* a_this)
+        {
+            Prune(a_this->pendingDoorRefs, "door"sv);
+            orig_ProcessDoorCloseRequests.unsafe_call<void>(a_this);
+        }
     }
 
     inline void Install()
@@ -79,22 +75,23 @@ namespace Fixes::NavMeshObstacleStaleRef
             return;
         }
 
-        const bool  isAE = REL::Module::IsAE();
-        const auto& site = isAE ? detail::kSiteAE : detail::kSiteSE;
+        const REL::Relocation<std::uintptr_t> pending{ RELOCATION_ID(29627, 30459) };  // AddObstaclesForPendingRefs
+        const REL::Relocation<std::uintptr_t> door{ RELOCATION_ID(29639, 30472) };     // ProcessDoorCloseRequests
 
-        const REL::Relocation<std::uintptr_t> func{ RELOCATION_ID(29627, 30459) };  // AddObstaclesForPendingRefs
-        const auto                            load = func.address() + site.load;
-        const auto                            discard = func.address() + site.discard;
-        if (!REL::verify_code(load, site.loadCode.data(), site.loadSize) ||
-            !REL::verify_code(discard, site.discardCode)) {
-            logger::warn("navmesh obstacle stale reference guard: unexpected bytes in AddObstaclesForPendingRefs, skipped"sv);
+        const bool pendingMatches = REL::Module::IsAE() ?
+                                        REL::verify_code(pending.address(), detail::kPendingPrologueAE) :
+                                        REL::verify_code(pending.address(), detail::kPendingPrologueSE);
+        if (!pendingMatches || !REL::verify_code(door.address(), detail::kDoorPrologue)) {
+            logger::warn("navmesh obstacle stale reference guard: unexpected function prologue, skipped"sv);
             return;
         }
 
-        detail::Patch patch(isAE, site, load + detail::kPatchSize, discard);
-        patch.ready();
-
-        REL::Relocation<std::uintptr_t>{ load }.write_branch<detail::kPatchSize>(SKSE::GetTrampoline().allocate(patch));
+        detail::orig_AddObstaclesForPendingRefs = safetyhook::create_inline(pending.address(), detail::AddObstaclesForPendingRefs);
+        detail::orig_ProcessDoorCloseRequests = safetyhook::create_inline(door.address(), detail::ProcessDoorCloseRequests);
+        if (!detail::orig_AddObstaclesForPendingRefs || !detail::orig_ProcessDoorCloseRequests) {
+            logger::warn("navmesh obstacle stale reference guard: hook creation failed"sv);
+            return;
+        }
 
         EF_INSTALLED("NavMeshObstacleStaleRef"sv, "installed navmesh obstacle stale reference guard"sv);
     }

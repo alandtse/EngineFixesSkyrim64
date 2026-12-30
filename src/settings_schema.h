@@ -113,7 +113,7 @@
     X(Bool, bTangentSpaceSignedIndexCrash, true, "fixes the tangent-space builder corrupting memory above 32768 vertices and hanging above 65535 vertices")                                                                                                       \
     X(Bool, bRemovedLightSurfaceLists, true, "fixes a light the scene removed still lighting the floors and walls it touched while something else holds it")                                                                                                      \
     X(Bool, bNavMeshObstacleNullGuard, true, "guards the navmesh obstacle processor against a null-pointer crash when a neighbouring navmesh could not be loaded")                                                                                                \
-    X(Bool, bNavMeshObstacleStaleRef, true, "fixes a crash when the navmesh obstacle update reaches a reference that was freed while waiting")                                                                                                                    \
+    X(Bool, bNavMeshObstacleStaleRef, true, "fixes a crash when a queued navmesh obstacle or door reference is no longer valid")                                                                                                                                  \
     X(Bool, bLoadFormDataStaleFormCrash, true, "fixes a crash when a queued load entry caches a form pointer that is freed before use")                                                                                                                           \
     X(Bool, bPackageDataTargetTypeMismatchCrash, true, "fixes a crash when a package procedure reads a non-target package data input as a target")
 
