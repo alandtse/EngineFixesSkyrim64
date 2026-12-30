@@ -303,6 +303,19 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME OcclusionNullPortalGraphGuard COMMAND occlusion_null_portal_graph_guard_test)
     set_tests_properties(OcclusionNullPortalGraphGuard PROPERTIES TIMEOUT 10)
+    add_executable(scaleform_display_object_null_guard_test tests/scaleform_display_object_null_guard.cpp)
+    target_compile_features(scaleform_display_object_null_guard_test PRIVATE cxx_std_23)
+    target_include_directories(scaleform_display_object_null_guard_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(scaleform_display_object_null_guard_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(scaleform_display_object_null_guard_test PRIVATE _UNICODE)
+    target_compile_options(scaleform_display_object_null_guard_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(scaleform_display_object_null_guard_test PRIVATE xbyak::xbyak
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME ScaleformDisplayObjectNullGuard COMMAND scaleform_display_object_null_guard_test)
+    set_tests_properties(ScaleformDisplayObjectNullGuard PROPERTIES TIMEOUT 10)
     add_executable(loaded_slot_guard_test tests/loaded_slot_guard.cpp)
     target_compile_features(loaded_slot_guard_test PRIVATE cxx_std_23)
     target_include_directories(loaded_slot_guard_test PRIVATE
@@ -355,6 +368,32 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME LightAddedTwice COMMAND light_added_twice_test)
     set_tests_properties(LightAddedTwice PROPERTIES TIMEOUT 10)
+    add_executable(render_target_resize_leak_test tests/render_target_resize_leak.cpp)
+    target_compile_features(render_target_resize_leak_test PRIVATE cxx_std_23)
+    target_include_directories(render_target_resize_leak_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(render_target_resize_leak_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(render_target_resize_leak_test PRIVATE _UNICODE)
+    target_compile_options(render_target_resize_leak_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(render_target_resize_leak_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME RenderTargetResizeLeak COMMAND render_target_resize_leak_test)
+    set_tests_properties(RenderTargetResizeLeak PROPERTIES TIMEOUT 10)
+    add_executable(form_caching_race_test tests/form_caching_race.cpp)
+    target_compile_features(form_caching_race_test PRIVATE cxx_std_23)
+    target_include_directories(form_caching_race_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(form_caching_race_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(form_caching_race_test PRIVATE _UNICODE)
+    target_compile_options(form_caching_race_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(form_caching_race_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME FormCachingRace COMMAND form_caching_race_test)
+    set_tests_properties(FormCachingRace PROPERTIES TIMEOUT 30)
 endif()
 
 # ---- Post build ----
