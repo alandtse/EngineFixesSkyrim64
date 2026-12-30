@@ -49,6 +49,7 @@
 #include "is_player_in_region_parent_cell_check.h"
 #include "joblist_race.h"
 #include "keyboard_poll_scancode_oob_crash.h"
+#include "land_base_height.h"
 #include "light_added_twice.h"
 #include "light_effect_own_art.h"
 #include "lighting_shader_landscape_texture_crash.h"
@@ -200,6 +201,9 @@ namespace Fixes
 
         if (Settings::Fixes::bKeyboardPollScancodeOOBCrash.GetValue())
             KeyboardPollScancodeOOBCrash::Install();
+
+        if (Settings::Fixes::bLandBaseHeight.GetValue())
+            LandBaseHeight::Install();
 
         if (Settings::Fixes::bLightAddedTwice.GetValue())
             LightAddedTwice::Install();
