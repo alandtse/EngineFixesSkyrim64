@@ -368,6 +368,19 @@ if(BUILD_TESTING)
         $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
     add_test(NAME LightAddedTwice COMMAND light_added_twice_test)
     set_tests_properties(LightAddedTwice PROPERTIES TIMEOUT 10)
+    add_executable(form_caching_race_test tests/form_caching_race.cpp)
+    target_compile_features(form_caching_race_test PRIVATE cxx_std_23)
+    target_include_directories(form_caching_race_test PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}/include")
+    target_include_directories(form_caching_race_test SYSTEM PRIVATE
+        $<TARGET_PROPERTY:${CommonLibName},INTERFACE_INCLUDE_DIRECTORIES>)
+    target_compile_definitions(form_caching_race_test PRIVATE _UNICODE)
+    target_compile_options(form_caching_race_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},COMPILE_OPTIONS>)
+    target_link_libraries(form_caching_race_test PRIVATE
+        $<TARGET_PROPERTY:${PROJECT_NAME},LINK_LIBRARIES>)
+    add_test(NAME FormCachingRace COMMAND form_caching_race_test)
+    set_tests_properties(FormCachingRace PROPERTIES TIMEOUT 30)
 endif()
 
 # ---- Post build ----
