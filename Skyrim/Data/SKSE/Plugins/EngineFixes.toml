@@ -49,6 +49,7 @@ bMO5STypo = true                                # fixes a typo preventing the ga
 bMusicOverlap = true                            # fixes a bug where multiple music tracks are playing at the same time
 bNiControllerNoTarget = true                    # fixes a crash if a malformed nif with a time controller that has no target is loaded, and logs a warning for the malformed nif
 bNullProcessCrash = true                        # fixes a couple cases where the game can crash when checking the equipped weapons of an actor without an AI process
+bPathFollowerRaceCrash = true                   # fixes a crash, often on fast travel, when an NPC far away loses its path while it is still walking along it
 bPerkFragmentIsRunning = true                   # fixes a crash if the IsRunning function of a perk fragment is called on a non-actor form
 bPrecomputedPaths = true                        # fixes a crash when NAVI precomputed paths aren't accurate for your load order and logs a warning
 bRemovedSpellBook = true                        # fixes a crash where learning a spell from a book that is later removed in another plugin causes a crash in the inventory
