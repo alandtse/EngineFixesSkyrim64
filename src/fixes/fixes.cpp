@@ -340,6 +340,7 @@ namespace Fixes
 
         if (Settings::Fixes::bNavMeshObstacleStaleRef.GetValue())
             NavMeshObstacleStaleRef::Install();
+
         if (Settings::Fixes::bRenderTargetResizeLeak.GetValue())
             RenderTargetResizeLeak::Install();
 
