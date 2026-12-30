@@ -118,6 +118,7 @@
     X(Bool, bRemovedLightSurfaceLists, true, "fixes a light the scene removed still lighting the floors and walls it touched while something else holds it")                                                                                                      \
     X(Bool, bRenderTargetResizeLeak, true, "fixes video memory leaking each time the game window is minimized, restored or resized")                                                                                                                              \
     X(Bool, bNavMeshObstacleNullGuard, true, "guards the navmesh obstacle processor against a null-pointer crash when a neighbouring navmesh could not be loaded")                                                                                                \
+    X(Bool, bNavMeshObstacleStaleRef, true, "fixes a crash when a queued navmesh obstacle or door reference is no longer valid")                                                                                                                                  \
     X(Bool, bLoadFormDataStaleFormCrash, true, "fixes a crash when a queued load entry caches a form pointer that is freed before use")                                                                                                                           \
     X(Bool, bPackageDataTargetTypeMismatchCrash, true, "fixes a crash when a package procedure reads a non-target package data input as a target")
 

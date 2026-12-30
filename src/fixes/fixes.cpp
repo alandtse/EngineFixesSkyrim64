@@ -65,6 +65,7 @@
 #include "mo5s_typo.h"
 #include "music_overlap.h"
 #include "navmesh_obstacle_null_guard.h"
+#include "navmesh_obstacle_stale_ref.h"
 #include "nitimecontroller_no_target.h"
 #include "null_process_crash.h"
 #include "occlusion_null_portal_graph_guard.h"
@@ -336,6 +337,9 @@ namespace Fixes
 
         if (Settings::Fixes::bNavMeshObstacleNullGuard.GetValue())
             NavMeshObstacleNullGuard::Install();
+
+        if (Settings::Fixes::bNavMeshObstacleStaleRef.GetValue())
+            NavMeshObstacleStaleRef::Install();
 
         if (Settings::Fixes::bRenderTargetResizeLeak.GetValue())
             RenderTargetResizeLeak::Install();
