@@ -62,6 +62,7 @@ a regression, disable the settings introduced at or after the first broken relea
 | `bIsPlayerInRegionParentCellCheck` | `true` | 7.1.0 | (VR-only) fixes a crash in IsPlayerInRegion caused by missing parent-cell null checks that SE added but VR lacks |
 | `bJobListRace` | `true` | 7.11.0 | fixes a crash or hang when the sleep/wait update and a job thread use the same job list at once |
 | `bKeyboardPollScancodeOOBCrash` | `true` | 7.4.9 | fixes a crash in BSWin32KeyboardDevice::Poll caused by an unbounded array index when DirectInput returns a malformed keyboard scancode |
+| `bLandBaseHeight` | `true` | 7.23.0 | fixes land without height data taking the height of a cell unloaded before, which leaves loose pieces of ground above or below the sea |
 | `bLightAddedTwice` | `true` | 7.22.0 | fixes a new light being added to the scene twice in one frame, which lights twice as strongly and leaves a shadow light behind |
 | `bLightEffectOwnArt` | `true` | 7.22.0 | fixes a Light effect's light, such as Candlelight's, hanging on another effect of the same body after a load |
 | `bLightingShaderLandscapeTextureCrash` | `true` | 7.4.9 | (AE-only) fixes a crash in BSLightingShader::SetupMaterial's inlined landscape texture blending caused by binding a null texture pointer without a null check |
@@ -74,15 +75,18 @@ a regression, disable the settings introduced at or after the first broken relea
 | `bNiControllerNoTarget` | `true` | ≤ 7.0.20 | fixes a crash if a malformed nif with a time controller that has no target is loaded, and logs a warning for the malformed nif |
 | `bNullProcessCrash` | `true` | ≤ 7.0.20 | fixes a couple cases where the game can crash when checking the equipped weapons of an actor without an AI process |
 | `bOrphanedCastingLight` | `true` | 7.22.0 | fixes a casting light left in the scene when its caster's body goes mid-cast |
+| `bPathFollowerRaceCrash` | `true` | 7.23.0 | fixes a crash, often on fast travel, when an NPC far away loses its path while it is still walking along it |
 | `bPerkFragmentIsRunning` | `true` | ≤ 7.0.20 | fixes a crash if the IsRunning function of a perk fragment is called on a non-actor form |
 | `bPrecomputedPaths` | `true` | ≤ 7.0.20 | fixes a crash when NAVI precomputed paths aren't accurate for your load order and logs a warning |
 | `bRemovedSpellBook` | `true` | ≤ 7.0.20 | fixes a crash where learning a spell from a book that is later removed in another plugin causes a crash in the inventory |
 | `bSaveScreenshots` | `true` | ≤ 7.0.20 | fixes save screenshots being blank under certain configurations |
 | `bSavedHavokDataLoadInit` | `true` | ≤ 7.0.20 | fixes motion vectors for objects with saved havok data that differs significantly from their base state |
+| `bScaleformDisplayObjectNullGuard` | `true` | 7.23.0 | prevents a crash when Scaleform cannot resolve a display object such as a local map marker label |
 | `bSceneGraphDetachFreedCrash` | `true` | 7.4.9 | guards recursive scene-graph detach traversal against freed or reused nodes during cell teardown |
 | `bShadowLightCrossThreadFreeCrash` | `true` | 7.9.0 | fixes a crash when a light released on a job thread, e.g. by the console coc command, is freed while the render thread still uses it; frees are deferred to the end of the frame |
 | `bShadowSceneNodeNullPtrCrash` | `true` | ≤ 7.0.20 | fixes a crash in shadowscenenode |
 | `bSubIndexTriShapeCreateNullCrash` | `true` | 7.6.1 | fixes rare crashes when a mesh/LOD sub-shape is null: an allocation failure under memory pressure, or an out-of-range/freed segment lookup during terrain/water LOD updates |
+| `bSkinTintFlagWithoutColor` | `true` | 7.23.0 | fixes a crash from the skin color overwriting memory when a worn mesh has the FaceGen RGB tint flag on a material without a tint color |
 | `bSkyUpdateCloudsNullPtrCrash` | `true` | 7.4.0 | fixes a crash in Sky::UpdateClouds when the current cloud object is null (e.g. during weather transitions; surfaced by sky/weather shader mods) |
 | `bStuckMouseButtons` | `true` | 7.1.0 | fixes stuck mouse buttons when a new menu opened and the old menu didn't receive MouseUp |
 | `bOcclusionNullPortalGraphGuard` | `true` | 7.20.0 | guards the portal graph occlusion shape test against a null portal graph while a cell change is in flight |
@@ -110,7 +114,9 @@ a regression, disable the settings introduced at or after the first broken relea
 | `bMapMenuCloseHandlersNullGuard` | `true` | 7.8.0 | (VR-only) guards MapMenu::CloseHandlers' 5-slot input-handler teardown loop against a null or torn/not-yet-constructed handler pointer |
 | `bTangentSpaceSignedIndexCrash` | `true` | 7.16.0 | fixes the tangent-space builder corrupting memory above 32768 vertices and hanging above 65535 vertices |
 | `bRemovedLightSurfaceLists` | `true` | 7.17.0 | fixes a light the scene removed still lighting the floors and walls it touched while something else holds it |
+| `bRenderTargetResizeLeak` | `true` | 7.23.0 | fixes video memory leaking each time the game window is minimized, restored or resized |
 | `bNavMeshObstacleNullGuard` | `true` | 7.16.0 | guards the navmesh obstacle processor against a null-pointer crash when a neighbouring navmesh could not be loaded |
+| `bNavMeshObstacleStaleRef` | `true` | 7.23.0 | fixes a crash when a queued navmesh obstacle or door reference is no longer valid |
 | `bLoadFormDataStaleFormCrash` | `true` | 7.14.0 | fixes a crash when a queued load entry caches a form pointer that is freed before use |
 | `bPackageDataTargetTypeMismatchCrash` | `true` | 7.14.0 | fixes a crash when a package procedure reads a non-target package data input as a target |
 
@@ -164,6 +170,7 @@ a regression, disable the settings introduced at or after the first broken relea
 
 ## Settings by release
 
+- **7.23.0**: `bLandBaseHeight`, `bPathFollowerRaceCrash`, `bScaleformDisplayObjectNullGuard`, `bSkinTintFlagWithoutColor`, `bRenderTargetResizeLeak`, `bNavMeshObstacleStaleRef`
 - **7.22.0**: `bForgottenShadowLight`, `bLightAddedTwice`, `bLightEffectOwnArt`, `bLoaderExtraDataDeadlock`, `bOrphanedCastingLight`
 - **7.21.0**: `bVRLoadingMenuClearRace`, `bVRSunCasterListRace`
 - **7.20.0**: `bOcclusionNullPortalGraphGuard`, `bFootIkCacheLifetime`

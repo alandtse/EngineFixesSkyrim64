@@ -1,3 +1,30 @@
+## [7.23.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.22.0...v7.23.0) (2026-12-30)
+
+### Features
+
+* clear skin tint flags without a color ([#148](https://github.com/alandtse/EngineFixesSkyrim64/issues/148)) ([6890fa3](https://github.com/alandtse/EngineFixesSkyrim64/commit/6890fa3778543f3f05bdcaae8c88f04097ae00c1))
+* fix far NPC path crash on fast travel ([#152](https://github.com/alandtse/EngineFixesSkyrim64/issues/152)) ([aa174f5](https://github.com/alandtse/EngineFixesSkyrim64/commit/aa174f565092d78b945f55ca0ecaae3c52c36d8d))
+* free render targets left over on resize ([#149](https://github.com/alandtse/EngineFixesSkyrim64/issues/149)) ([4e57ed9](https://github.com/alandtse/EngineFixesSkyrim64/commit/4e57ed9820886d39a24edecd94184b659dc4b47d))
+* guard stale refs in navmesh queues ([#151](https://github.com/alandtse/EngineFixesSkyrim64/issues/151)) ([e11e0ca](https://github.com/alandtse/EngineFixesSkyrim64/commit/e11e0ca06da38b4f4a0eb7e20570290e98fc6b7d))
+* reset base height of reused land data ([#150](https://github.com/alandtse/EngineFixesSkyrim64/issues/150)) ([b6725df](https://github.com/alandtse/EngineFixesSkyrim64/commit/b6725df69649994170482cd8db82d102ec66fa04))
+* **ui:** guard Scaleform display objects ([#146](https://github.com/alandtse/EngineFixesSkyrim64/issues/146)) ([76471af](https://github.com/alandtse/EngineFixesSkyrim64/commit/76471af25321daa1eaa28a63d15bb8ac2904f4b6))
+
+### Bug Fixes
+
+* lock FormCaching miss insert against delete ([#147](https://github.com/alandtse/EngineFixesSkyrim64/issues/147)) ([4e9f679](https://github.com/alandtse/EngineFixesSkyrim64/commit/4e9f6796b81ae2d13bfc6981132c5697bedeab8c))
+
+
+### New Settings
+
+* `[Fixes] bLandBaseHeight` (default `true`) — fixes land without height data taking the height of a cell unloaded before, which leaves loose pieces of ground above or below the sea
+* `[Fixes] bPathFollowerRaceCrash` (default `true`) — fixes a crash, often on fast travel, when an NPC far away loses its path while it is still walking along it
+* `[Fixes] bScaleformDisplayObjectNullGuard` (default `true`) — prevents a crash when Scaleform cannot resolve a display object such as a local map marker label
+* `[Fixes] bSkinTintFlagWithoutColor` (default `true`) — fixes a crash from the skin color overwriting memory when a worn mesh has the FaceGen RGB tint flag on a material without a tint color
+* `[Fixes] bRenderTargetResizeLeak` (default `true`) — fixes video memory leaking each time the game window is minimized, restored or resized
+* `[Fixes] bNavMeshObstacleStaleRef` (default `true`) — fixes a crash when a queued navmesh obstacle or door reference is no longer valid
+
+The full settings reference, including the release each setting first appeared in, is in [SETTINGS.md](SETTINGS.md).
+
 ## [7.22.0](https://github.com/alandtse/EngineFixesSkyrim64/compare/v7.21.0...v7.22.0) (2026-12-26)
 
 ### Features
