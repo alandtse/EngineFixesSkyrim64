@@ -70,6 +70,7 @@
 #include "occlusion_null_portal_graph_guard.h"
 #include "orphaned_casting_light.h"
 #include "packagedata_target_type_mismatch_crash.h"
+#include "path_follower_race_crash.h"
 #include "perk_fragment_is_running.h"
 #include "precomputed_paths.h"
 #include "removed_light_surface_lists.h"
@@ -245,6 +246,9 @@ namespace Fixes
 
         if (Settings::Fixes::bPrecomputedPaths.GetValue())
             PrecomputedPaths::Install();
+
+        if (Settings::Fixes::bPathFollowerRaceCrash.GetValue())
+            PathFollowerRaceCrash::Install();
 
         if (Settings::Fixes::bPerkFragmentIsRunning.GetValue())
             PerkFragmentIsRunning::Install();
