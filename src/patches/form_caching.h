@@ -30,10 +30,9 @@ namespace Patches::FormCaching
 
         inline HashMap g_formCache[256];
 
-        inline RE::TESForm* TESForm_GetFormByNumericId(RE::FormID a_formId)
+        template <class ReadGuard, class LockFn, class LookupFn>
+        inline RE::TESForm* LookupFormCached(RE::FormID a_formId, LockFn&& a_getLock, LookupFn&& a_lookup)
         {
-            RE::TESForm* formPointer = nullptr;
-
             const std::uint8_t  masterId = (a_formId & 0xFF000000) >> 24;
             const std::uint32_t baseId = (a_formId & 0x00FFFFFF);
 
@@ -42,19 +41,36 @@ namespace Patches::FormCaching
                 HashMap::const_accessor a;
 
                 if (g_formCache[masterId].find(a, baseId)) {
-                    formPointer = a->second;
-                    return formPointer;
+                    return a->second;
                 }
             }
 
-            // lookup form in bethesda's map
-            formPointer = RE::TESForm::LookupByID(a_formId);
+            // Hold allForms' read lock across lookup and emplace so concurrent
+            // RemoveAt/SetAt (under the write lock) cannot leave a stale cache entry.
+            const ReadGuard guard{ std::forward<LockFn>(a_getLock)() };
 
+            RE::TESForm* formPointer = std::forward<LookupFn>(a_lookup)(a_formId);
             if (formPointer != nullptr) {
                 g_formCache[masterId].emplace(baseId, formPointer);
             }
 
             return formPointer;
+        }
+
+        inline RE::TESForm* TESForm_GetFormByNumericId(RE::FormID a_formId)
+        {
+            return LookupFormCached<RE::BSReadLockGuard>(
+                a_formId,
+                []() -> RE::BSReadWriteLock& { return RE::TESForm::GetAllForms().second.get(); },
+                [](RE::FormID a_id) -> RE::TESForm* {
+                    auto* const allForms = RE::TESForm::GetAllForms().first;
+                    if (!allForms) {
+                        return nullptr;
+                    }
+
+                    const auto it = allForms->find(a_id);
+                    return it != allForms->end() ? it->second : nullptr;
+                });
         }
 
         // Shared cache helpers — called by both AE and SE/VR hook variants
@@ -119,8 +135,12 @@ namespace Patches::FormCaching
             RE::TESForm**  a_valueFunctor,
             void*          a_unk)
         {
-            OnFormSet(a_formIdPtr, *a_valueFunctor);
-            return orig_FormScatterTable_SetAt_AE(a_self, a_formIdPtr, a_valueFunctor, a_unk);
+            auto* const form = *a_valueFunctor;
+            const bool  result = orig_FormScatterTable_SetAt_AE(a_self, a_formIdPtr, a_valueFunctor, a_unk);
+            if (result) {
+                OnFormSet(a_formIdPtr, form);
+            }
+            return result;
         }
 
         // SE/VR: SetAt(self, arg2, crc, FormID*, TESForm**, unk*) -> bool
@@ -134,34 +154,40 @@ namespace Patches::FormCaching
             RE::TESForm**  a_valueFunctor,
             void*          a_unk)
         {
-            OnFormSet(a_formIdPtr, *a_valueFunctor);
-            return orig_FormScatterTable_SetAt_SE(a_self, a_arg2, a_crc, a_formIdPtr, a_valueFunctor, a_unk);
+            auto* const form = *a_valueFunctor;
+            const bool  result = orig_FormScatterTable_SetAt_SE(a_self, a_arg2, a_crc, a_formIdPtr, a_valueFunctor, a_unk);
+            if (result) {
+                OnFormSet(a_formIdPtr, form);
+            }
+            return result;
         }
 
         inline SafetyHookInline g_hk_ClearData;
 
         // the game does not lock the form table on these clears so we won't either
         // maybe fix later if it causes issues
-        inline void TESDataHandler_ClearData(RE::TESDataHandler* a_self)
+        inline bool TESDataHandler_ClearData(RE::TESDataHandler* a_self)
         {
+            const bool result = g_hk_ClearData.call<bool>(a_self);
+
             for (auto& map : g_formCache)
                 map.clear();
 
             TreeLodReferenceCaching::detail::ClearCache();
 
-            g_hk_ClearData.call(a_self);
+            return result;
         }
 
         inline SafetyHookInline g_hk_InitializeFormDataStructures;
 
         inline void TESForm_InitializeFormDataStructures()
         {
+            g_hk_InitializeFormDataStructures.call();
+
             for (auto& map : g_formCache)
                 map.clear();
 
             TreeLodReferenceCaching::detail::ClearCache();
-
-            g_hk_InitializeFormDataStructures.call();
         }
 
         inline void ReplaceFormMapFunctions()

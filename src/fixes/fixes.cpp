@@ -49,6 +49,7 @@
 #include "is_player_in_region_parent_cell_check.h"
 #include "joblist_race.h"
 #include "keyboard_poll_scancode_oob_crash.h"
+#include "land_base_height.h"
 #include "light_added_twice.h"
 #include "light_effect_own_art.h"
 #include "lighting_shader_landscape_texture_crash.h"
@@ -69,16 +70,19 @@
 #include "occlusion_null_portal_graph_guard.h"
 #include "orphaned_casting_light.h"
 #include "packagedata_target_type_mismatch_crash.h"
+#include "path_follower_race_crash.h"
 #include "perk_fragment_is_running.h"
 #include "precomputed_paths.h"
 #include "removed_light_surface_lists.h"
 #include "removed_spellbook.h"
 #include "render_target_resize_leak.h"
 #include "saved_havok_data_load_init.h"
+#include "scaleform_display_object_null_guard.h"
 #include "scene_graph_detach_freed_crash.h"
 #include "shadow_light_cross_thread_free.h"
 #include "shadow_scene_crash.h"
 #include "shadowscenenode_nullptr_crash.h"
+#include "skin_tint_flag_without_color.h"
 #include "sky_update_clouds_nullptr_crash.h"
 #include "stuck_mouse_buttons.h"
 #include "subindextrishape_create_null_crash.h"
@@ -202,6 +206,9 @@ namespace Fixes
         if (Settings::Fixes::bKeyboardPollScancodeOOBCrash.GetValue())
             KeyboardPollScancodeOOBCrash::Install();
 
+        if (Settings::Fixes::bLandBaseHeight.GetValue())
+            LandBaseHeight::Install();
+
         if (Settings::Fixes::bLightAddedTwice.GetValue())
             LightAddedTwice::Install();
 
@@ -241,6 +248,9 @@ namespace Fixes
         if (Settings::Fixes::bPrecomputedPaths.GetValue())
             PrecomputedPaths::Install();
 
+        if (Settings::Fixes::bPathFollowerRaceCrash.GetValue())
+            PathFollowerRaceCrash::Install();
+
         if (Settings::Fixes::bPerkFragmentIsRunning.GetValue())
             PerkFragmentIsRunning::Install();
 
@@ -253,8 +263,14 @@ namespace Fixes
         if (Settings::Fixes::bSavedHavokDataLoadInit.GetValue())
             SavedHavokDataLoadInit::Install();
 
+        if (Settings::Fixes::bScaleformDisplayObjectNullGuard.GetValue())
+            ScaleformDisplayObjectNullGuard::Install();
+
         if (Settings::Fixes::bShadowSceneNodeNullPtrCrash.GetValue())
             ShadowSceneNodeNullPtrCrash::Install();
+
+        if (Settings::Fixes::bSkinTintFlagWithoutColor.GetValue())
+            SkinTintFlagWithoutColor::Install();
 
         if (Settings::Fixes::bSkyUpdateCloudsNullPtrCrash.GetValue())
             SkyUpdateCloudsNullPtrCrash::Install();
