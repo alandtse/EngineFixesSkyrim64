@@ -74,6 +74,7 @@
 #include "removed_light_surface_lists.h"
 #include "removed_spellbook.h"
 #include "saved_havok_data_load_init.h"
+#include "scaleform_display_object_null_guard.h"
 #include "scene_graph_detach_freed_crash.h"
 #include "shadow_light_cross_thread_free.h"
 #include "shadow_scene_crash.h"
@@ -251,6 +252,9 @@ namespace Fixes
 
         if (Settings::Fixes::bSavedHavokDataLoadInit.GetValue())
             SavedHavokDataLoadInit::Install();
+
+        if (Settings::Fixes::bScaleformDisplayObjectNullGuard.GetValue())
+            ScaleformDisplayObjectNullGuard::Install();
 
         if (Settings::Fixes::bShadowSceneNodeNullPtrCrash.GetValue())
             ShadowSceneNodeNullPtrCrash::Install();

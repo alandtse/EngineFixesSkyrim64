@@ -44,6 +44,7 @@ set(headers ${headers}
 	src/fixes/removed_spellbook.h
 	src/fixes/save_screenshots.h
 	src/fixes/saved_havok_data_load_init.h
+	src/fixes/scaleform_display_object_null_guard.h
 	src/fixes/scene_graph_detach_freed_crash.h
 	src/fixes/shadow_scene_crash.h
 	src/fixes/shadowscenenode_nullptr_crash.h
