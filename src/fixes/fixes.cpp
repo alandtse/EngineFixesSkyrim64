@@ -75,6 +75,7 @@
 #include "precomputed_paths.h"
 #include "removed_light_surface_lists.h"
 #include "removed_spellbook.h"
+#include "render_target_resize_leak.h"
 #include "saved_havok_data_load_init.h"
 #include "scaleform_display_object_null_guard.h"
 #include "scene_graph_detach_freed_crash.h"
@@ -335,6 +336,9 @@ namespace Fixes
 
         if (Settings::Fixes::bNavMeshObstacleNullGuard.GetValue())
             NavMeshObstacleNullGuard::Install();
+
+        if (Settings::Fixes::bRenderTargetResizeLeak.GetValue())
+            RenderTargetResizeLeak::Install();
 
         // VR-only fixes (runtime-gated inside each Install())
         if (Settings::Fixes::bAbilityConditionBug.GetValue())
