@@ -113,7 +113,8 @@ jobs:
           Copy-Item "Skyrim/Data/SKSE/Plugins/EngineFixes.toml" "$pluginsDir/"
           Copy-Item "Skyrim/Data/SKSE/Plugins/EngineFixes_SNCT.ini" "$pluginsDir/"
           Copy-Item "Skyrim/Data/SKSE/Plugins/EngineFixes_preload.txt" "$pluginsDir/"
-          7z a "$artifactName.7z" ".\package\SKSE"
+          Copy-Item "build/Docs" "package/" -Recurse
+          7z a "$artifactName.7z" ".\package\SKSE" ".\package\Docs"
           echo "artifact-name=$artifactName" >> $env:GITHUB_OUTPUT
 
       - name: Upload artifact

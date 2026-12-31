@@ -164,6 +164,10 @@ source_group(
     ${CMAKE_CURRENT_BINARY_DIR}/include/Version.h
 )
 
+include(FetchContent)
+FetchContent_Declare(EmbedLicenses GIT_REPOSITORY https://github.com/alandtse/embed-licenses.git GIT_TAG v0.2.0)
+FetchContent_MakeAvailable(EmbedLicenses)
+
 # ---- Create DLL ----
 add_library(
     ${PROJECT_NAME}
@@ -174,6 +178,20 @@ add_library(
     ${CMAKE_CURRENT_BINARY_DIR}/version.rc
     .clang-format
     .editorconfig
+)
+
+# licenses/commonlib-shared is for CommonLib's pinned fetch; prebuilt bundles carry no copy of it.
+target_embed_licenses(
+    ${PROJECT_NAME}
+    BUNDLED
+    "${CommonLibPath}"
+    "${CommonLibPath}/extern/*"
+    licenses
+    licenses/EngineFixesVR
+    licenses/commonlib-shared
+    EXCLUDE
+    boost-cmake
+    boost-uninstall
 )
 
 target_compile_features(
