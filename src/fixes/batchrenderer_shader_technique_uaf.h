@@ -98,6 +98,8 @@ namespace Fixes::BatchRendererShaderTechniqueUAF
                 jmp(ptr[rip + resumeAddr]);
 
                 L(skipLbl);
+                // The bail target stores R15, which the engine has not zeroed yet.
+                xor_(r15d, r15d);
                 jmp(ptr[rip + bailAddr]);
 
                 L(resumeAddr);

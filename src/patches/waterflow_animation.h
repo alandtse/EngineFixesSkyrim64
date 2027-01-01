@@ -17,12 +17,14 @@ namespace Patches::WaterflowAnimation
                 g_Timer = g_Timer - 86400;
         }
 
-        void PatchWaterflowAnimation();
+        bool PatchWaterflowAnimation();
     }
 
     inline void Install()
     {
-        detail::PatchWaterflowAnimation();
+        if (!detail::PatchWaterflowAnimation()) {
+            return;
+        }
 
         EF_INSTALLED("WaterflowAnimation"sv, "installed waterflow animation patch"sv, Settings::Patches::fWaterflowSpeed.GetValue());
     }

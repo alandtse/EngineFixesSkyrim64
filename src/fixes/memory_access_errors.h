@@ -46,7 +46,7 @@ namespace Fixes::MemoryAccessErrors
 
             REL::Relocation vtbl{ RE::BSLightingShaderMaterialSnow::VTABLE[0] };
             REL::Relocation funcHook{ RELOCATION_ID(100563, 107298), VAR_NUM(0x4E0, 0x6A6) };
-            REL::Relocation funcExit{ RELOCATION_ID(100563, 107298), VAR_NUM(0x5B6, 0x770) };
+            REL::Relocation funcExit{ RELOCATION_ID(100563, 107298), VAR_NUM(0x5B6, 0x77D) };
             Patch           patch(vtbl.address(), funcHook.address(), funcExit.address());
             patch.ready();
 

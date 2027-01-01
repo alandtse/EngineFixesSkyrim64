@@ -15,8 +15,8 @@ namespace Fixes::MusicOverlap
 
     inline void Install()
     {
-        // BSIMusicType interface vtable (slot 3 = DoFinish)
-        REL::Relocation vtbl{ RE::BSIMusicType::VTABLE[0] };
+        // BGSMusicType's BSIMusicType vtable (slot 3 = DoFinish)
+        REL::Relocation vtbl{ RE::BGSMusicType::VTABLE[1] };
         vtbl.write_vfunc(0x3, detail::DoFinish);
 
         EF_INSTALLED("MusicOverlap"sv, "installed music overlap fix"sv);

@@ -2,8 +2,20 @@
 
 namespace Patches::WaterflowAnimation::detail
 {
-    void PatchWaterflowAnimation()
+    bool PatchWaterflowAnimation()
     {
+        REL::Relocation waterShaderSetupMaterialTarget{ RELOCATION_ID(100602, 107363), VAR_NUM(0x4A9, 0x4BC, 0x4bb) };
+
+        constexpr std::array<std::uint8_t, 6> storeSEVR{ 0xF3, 0x0F, 0x11, 0x4C, 0x82, 0x0C };
+        constexpr std::array<std::uint8_t, 7> storeAE{ 0xF3, 0x41, 0x0F, 0x11, 0x44, 0x82, 0x0C };
+        constexpr std::size_t                 loadSize = 8;
+
+        const auto storeAddress = waterShaderSetupMaterialTarget.address() + loadSize;
+        if (!(REL::Module::IsAE() ? REL::verify_code(storeAddress, storeAE) : REL::verify_code(storeAddress, storeSEVR))) {
+            logger::warn("waterflow animation: unexpected bytes at the water shader site, skipping"sv);
+            return false;
+        }
+
         // patch the main game loop to also update our timer
         {
             REL::Relocation mainLoopTarget{ RELOCATION_ID(35565, 36564), VAR_NUM(0x252, 0x26B, 0x2c4) };
@@ -47,8 +59,6 @@ namespace Patches::WaterflowAnimation::detail
         // patch the water shader to use our timer
         // 107363
         {
-            REL::Relocation waterShaderSetupMaterialTarget{ RELOCATION_ID(100602, 107363), VAR_NUM(0x4A9, 0x4BC, 0x4bb) };
-
             struct WaterShaderCode : Xbyak::CodeGenerator
             {
                 explicit WaterShaderCode(const std::uintptr_t a_addr)
@@ -71,7 +81,7 @@ namespace Patches::WaterflowAnimation::detail
                     jmp(ptr[rip + retnLabel]);
 
                     L(retnLabel);
-                    dq(a_addr + 0xE);
+                    dq(a_addr + (REL::Module::IsAE() ? 0xF : 0xE));
 
                     L(timerLabel);
                     dq(SKSE::stl::unrestricted_cast<std::uintptr_t>(&g_Timer));
@@ -84,5 +94,7 @@ namespace Patches::WaterflowAnimation::detail
             auto& trampoline = SKSE::GetTrampoline();
             trampoline.write_branch<6>(waterShaderSetupMaterialTarget.address(), trampoline.allocate(p));
         }
+
+        return true;
     }
 }
