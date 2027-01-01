@@ -17,6 +17,13 @@ namespace Fixes::MusicOverlap
     {
         // BGSMusicType's BSIMusicType vtable (slot 3 = DoFinish)
         REL::Relocation vtbl{ RE::BGSMusicType::VTABLE[1] };
+        const auto&     text = REL::Module::get().segment(REL::Segment::textx);
+        const auto      target = reinterpret_cast<const std::uintptr_t*>(vtbl.address())[0x3];
+        if (target - text.address() >= text.size()) {
+            logger::warn("music overlap fix: DoFinish is already hooked, skipping"sv);
+            return;
+        }
+
         vtbl.write_vfunc(0x3, detail::DoFinish);
 
         EF_INSTALLED("MusicOverlap"sv, "installed music overlap fix"sv);
