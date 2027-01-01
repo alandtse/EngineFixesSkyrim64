@@ -232,7 +232,7 @@ namespace Fixes::AlphaDistanceSort
         std::string capability;
         auto&       registry = InstalledFixes::Registry();
         try {
-            capability = InstalledFixes::Public::kAlphaDistanceSort;
+            capability = "AlphaDistanceSort"sv;
             for (std::size_t i = 0; i < keyCode.size(); ++i) {
                 auto&      site = targets[i + 2];
                 const auto helper = i == 0 ? reinterpret_cast<std::uintptr_t>(&GroupKey) : reinterpret_cast<std::uintptr_t>(&QueueKey);
@@ -269,7 +269,7 @@ namespace Fixes::AlphaDistanceSort
 
         active.store(true, std::memory_order_release);
         try {
-            EF_INSTALLED(InstalledFixes::Public::kAlphaDistanceSort, "installed alpha distance sort"sv);
+            EF_INSTALLED("AlphaDistanceSort"sv, "installed alpha distance sort"sv);
         } catch (...) {
             // A logging failure after registration must not invalidate a published capability.
             if (!registry.contains(capability)) {
