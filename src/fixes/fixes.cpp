@@ -74,6 +74,7 @@
 #include "path_follower_race_crash.h"
 #include "perk_fragment_is_running.h"
 #include "precomputed_paths.h"
+#include "record_type_lookup_race.h"
 #include "removed_light_surface_lists.h"
 #include "removed_spellbook.h"
 #include "render_target_resize_leak.h"
@@ -257,6 +258,9 @@ namespace Fixes
 
         if (Settings::Fixes::bRemovedLightSurfaceLists.GetValue())
             RemovedLightSurfaceLists::Install();
+
+        if (Settings::Fixes::bRecordTypeLookupRace.GetValue())
+            RecordTypeLookupRace::Install();
 
         if (Settings::Fixes::bRemovedSpellBook.GetValue())
             RemovedSpellBook::Install();
